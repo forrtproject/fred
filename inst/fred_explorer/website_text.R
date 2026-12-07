@@ -39,10 +39,13 @@ info <- HTML(paste("<h3>Welcome to the FORRT Replication Database!"
                    , sep = ""))
 
 welcome_title <- HTML("Welcome to the FORRT Replication Database!")
-welcome_text <- HTML("<br /><p style=\'color:black;\'>The FReD is a collection of crowdsourced findings from replication studies (i.e., studies that investigated one or more previously tested hypotheses using new data). The aims of this project are:
+# Shown at the top of the welcome modal and as a banner above the navbar
+superseded_notice <- HTML("<strong>This Shiny version of the FReD Explorer has been superseded.</strong> Please use the current <a href=https://forrt.org/fred-apps/explorer/ target='_blank'>FReD Explorer</a>, which uses the same dataset. This version will not be maintained in the future. To search all replications and reproductions in FLoRA, use the <a href=https://forrt.org/flora-explorer/ target='_blank'>FLoRA Explorer</a>.")
+
+welcome_text <- HTML("<div class=\'alert alert-warning\' role=\'alert\'>", superseded_notice, "</div><p style=\'color:black;\'>The FReD is a collection of crowdsourced findings from replication studies (i.e., studies that investigated one or more previously tested hypotheses using new data). The aims of this project are:
 </br>(1) to document replication attempts across many areas of science and make replications findable and
 </br>(2) to provide meta-scientists with a database for research on replicability.
-</br></br>This is the FReD <b>Explorer</b>. You can browse, search, and summarize replication results of the coded FReD entries. You can go to the online version of the FReD <b>Annotator</b> <a href=https://forrt-replications.shinyapps.io/fred_annotator/ target='_blank'>here</a>.
+</br></br>This is the FReD <b>Explorer</b>. You can browse, search, and summarize replication results of the coded FReD entries. To find replications of the studies in a reference list, use the <a href=https://forrt.org/flora-replication-atlas/ target='_blank'>FLoRA Replication Atlas</a>.
 </br></br>We advise researchers to carefully investigate replication findings before making judgments about the robustness of research findings. Note that to allow be able to present effect sizes from hundreds of different studies and designs in one common metric, several assumptions are made about the dataset some of which are wrong. How effect sizes are handled is described in depth in the <a href=https://doi.org/10.5334/jopd.101 target='_blank'>FReD dataset publication</a>.
                      </br></br>You can find more information on the overarching project at the <a href=https://forrt.org/replication-hub target='_blank'>FORRT Replication Hub</a>. If you would like to contribute replication findings, please check out our <a href=https://osf.io/f3w26 target='_blank'>call for results</a> or send us an e-mail.</p><br/>")
 

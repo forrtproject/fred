@@ -246,6 +246,7 @@ ui <- tagList(
         $('<style type=\"text/css\"> .shiny-input-container.disabled * { pointer-events: none; opacity: 0.5; } </style>').appendTo('head');
       });
   ")),
+  div(class = "alert alert-warning text-center mb-0 rounded-0", role = "alert", superseded_notice),
   page_navbar(
     theme = custom_theme,
     id = "navbar",

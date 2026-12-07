@@ -15,8 +15,9 @@ FReD Explorer - as well as functions to directly access and analyse the dataset.
 
 The FReD Explorer allows users to explore the dataset, and to assess replicability
 and effect sizes of the included studies based on various filters. It primarily
-serves as a gateway to meta-science. You can access the FReD Explorer [online](https://forrt-replications.shinyapps.io/fred_explorer/) or
-by calling `run_explorer()` in your R console after you have loaded the package.
+serves as a gateway to meta-science. The current online version is the [FReD Explorer at forrt.org](https://forrt.org/fred-apps/explorer/);
+the [Shiny version](https://forrt-replications.shinyapps.io/fred_explorer/) has been superseded.
+You can also run the Shiny app locally by calling `run_explorer()` in your R console after you have loaded the package.
 
 Outcome labels depend on the success criterion or, for Reported Success, on the replication authors' own description. A failed replication does not by itself show that the original finding was false. Replications also fail by chance, through low power or flaws in their own conduct, or because samples, settings or materials differed. `vignette("success_criteria")` explains how the criteria differ.
 
@@ -26,7 +27,9 @@ The FReD Annotator allows users to annotate lists of articles (e.g. reading list
 for classes, or reference lists for draft articles) with any replication findings.
 This is intended to make it easier to use replications in teaching and research,
 and to thus ensure that claims are based on the best available evidence.
-You can access the FReD Annotator [online](https://forrt-replications.shinyapps.io/fred_annotator/).
+The [FLoRA Replication Atlas](https://forrt.org/flora-replication-atlas/) is now the main interface for
+finding replications of the studies in a reference list. The web-based [FReD Annotator](https://forrt.org/fred-apps/annotator/)
+uses the same dataset but will not be maintained in the future. The former Shiny version has been retired.
 
 ## Installation
 
