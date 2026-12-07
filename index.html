@@ -77,20 +77,20 @@
 <div class="section level2">
 <h2 id="fred-explorer">FReD Explorer<a class="anchor" aria-label="anchor" href="#fred-explorer"></a>
 </h2>
-<p>The FReD Explorer allows users to explore the dataset, and to assess replicability and effect sizes of the included studies based on various filters. It primarily serves as a gateway to meta-science. You can access the FReD Explorer <a href="https://forrt-replications.shinyapps.io/fred_explorer/" class="external-link">online</a> or by calling <code><a href="reference/run_explorer.html">run_explorer()</a></code> in your R console after you have loaded the package.</p>
+<p>The FReD Explorer allows users to explore the dataset, and to assess replicability and effect sizes of the included studies based on various filters. It primarily serves as a gateway to meta-science. The current online version is the <a href="https://forrt.org/fred-apps/explorer/">FReD Explorer at forrt.org</a>; the <a href="https://forrt-replications.shinyapps.io/fred_explorer/" class="external-link">Shiny version</a> has been superseded. You can also run the Shiny app locally by calling <code><a href="reference/run_explorer.html">run_explorer()</a></code> in your R console after you have loaded the package.</p>
 <p>Outcome labels depend on the success criterion or, for Reported Success, on the replication authors’ own description. A failed replication does not by itself show that the original finding was false. Replications also fail by chance, through low power or flaws in their own conduct, or because samples, settings or materials differed. <code><a href="articles/success_criteria.html">vignette("success_criteria")</a></code> explains how the criteria differ.</p>
 </div>
 <div class="section level2">
 <h2 id="fred-annotator">FReD Annotator<a class="anchor" aria-label="anchor" href="#fred-annotator"></a>
 </h2>
-<p>The FReD Annotator allows users to annotate lists of articles (e.g. reading lists for classes, or reference lists for draft articles) with any replication findings. This is intended to make it easier to use replications in teaching and research, and to thus ensure that claims are based on the best available evidence. You can access the FReD Annotator <a href="https://forrt-replications.shinyapps.io/fred_annotator/" class="external-link">online</a>.</p>
+<p>The FReD Annotator allows users to annotate lists of articles (e.g. reading lists for classes, or reference lists for draft articles) with any replication findings. This is intended to make it easier to use replications in teaching and research, and to thus ensure that claims are based on the best available evidence. The <a href="https://forrt.org/flora-replication-atlas/" class="external-link">FLoRA Replication Atlas</a> is now the main interface for finding replications of the studies in a reference list. The web-based <a href="https://forrt.org/fred-apps/annotator/">FReD Annotator</a> uses the same dataset but will not be maintained in the future. The former Shiny version has been retired.</p>
 </div>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <p>You can install the development version of FReD like so:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://devtools.r-lib.org/reference/install-deprecated.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"forrtproject/FReD"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"forrtproject/FReD"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="launching-the-apps">Launching the apps<a class="anchor" aria-label="anchor" href="#launching-the-apps"></a>

@@ -9,10 +9,11 @@ dataset.
 
 The FReD Explorer allows users to explore the dataset, and to assess
 replicability and effect sizes of the included studies based on various
-filters. It primarily serves as a gateway to meta-science. You can
-access the FReD Explorer
-[online](https://forrt-replications.shinyapps.io/fred_explorer/) or by
-calling
+filters. It primarily serves as a gateway to meta-science. The current
+online version is the [FReD Explorer at
+forrt.org](https://forrt.org/fred-apps/explorer/); the [Shiny
+version](https://forrt-replications.shinyapps.io/fred_explorer/) has
+been superseded. You can also run the Shiny app locally by calling
 [`run_explorer()`](https://forrt.org/fred/reference/run_explorer.md) in
 your R console after you have loaded the package.
 
@@ -30,9 +31,12 @@ The FReD Annotator allows users to annotate lists of articles
 (e.g. reading lists for classes, or reference lists for draft articles)
 with any replication findings. This is intended to make it easier to use
 replications in teaching and research, and to thus ensure that claims
-are based on the best available evidence. You can access the FReD
-Annotator
-[online](https://forrt-replications.shinyapps.io/fred_annotator/).
+are based on the best available evidence. The [FLoRA Replication
+Atlas](https://forrt.org/flora-replication-atlas/) is now the main
+interface for finding replications of the studies in a reference list.
+The web-based [FReD Annotator](https://forrt.org/fred-apps/annotator/)
+uses the same dataset but will not be maintained in the future. The
+former Shiny version has been retired.
 
 ## Installation
 
