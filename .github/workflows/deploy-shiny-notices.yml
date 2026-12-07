@@ -11,6 +11,8 @@ on:
 
 jobs:
   deploy:
+    # Manual runs from other branches must not overwrite the live notice
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
