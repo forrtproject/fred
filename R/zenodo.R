@@ -23,11 +23,11 @@ zenodo_latest_record <- function(cache = TRUE) {
   record
 }
 
-# Recognise the versioned file URLs used by the Zenodo API.
+# Recognise the versioned file URLs from the Zenodo API and record pages.
 fred_record_id <- function() {
-  url <- Sys.getenv("FRED_DATA_URL")
-  pattern <- "^https://zenodo[.]org/api/records/([0-9]+)/files/[^/]+/content$"
-  if (grepl(pattern, url)) sub(pattern, "\\1", url) else NULL
+  url <- sub("[?#].*$", "", Sys.getenv("FRED_DATA_URL"))
+  pattern <- "^https://zenodo[.]org/(api/)?records/([0-9]+)/files/[^/]+(/content)?$"
+  if (grepl(pattern, url)) sub(pattern, "\\2", url) else NULL
 }
 
 fred_record <- function(cache = TRUE) {
