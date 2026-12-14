@@ -8,3 +8,5 @@
 ^\.claude$
 ^claude\.md$
 ^shiny_notices$
+^CONTRIBUTING\.md$
+^CITATION\.cff$

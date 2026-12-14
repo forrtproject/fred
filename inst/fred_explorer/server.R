@@ -12,8 +12,10 @@ server <- function(input, output, session) {
   # Reactive data source - allows refreshing
   data_source <- reactiveValues(
     df = df,
-    df_display = df_display
+    df_display = df_display,
+    citation = app_data$citation
   )
+  output$data_about <- renderUI(markdown(about_page(data_source$citation)))
 
   # Refresh data when button is clicked
 
@@ -22,19 +24,16 @@ server <- function(input, output, session) {
     tryCatch({
       # Force fresh download by temporarily disabling offline mode
       was_offline <- get_param("FRED_OFFLINE")
-      if (was_offline) use_FReD_offline(FALSE)
-
-      # Delete cached data file to force a fresh download (from Zenodo, unless FRED_DATA_URL is set)
-      cached_file <- get_param("FRED_DATA_FILE")
-      if (file.exists(cached_file)) {
-        file.remove(cached_file)
+      if (was_offline) {
+        use_FReD_offline(FALSE)
+        on.exit(use_FReD_offline(TRUE), add = TRUE)
       }
 
+      invalidate_fred_download()
       new_data <- load_app_data()
       data_source$df <- new_data$df
       data_source$df_display <- new_data$df_display
-
-      if (was_offline) use_FReD_offline(TRUE)
+      data_source$citation <- new_data$citation
 
       showNotification(paste("Data refreshed successfully!", nrow(new_data$df), "findings loaded."),
                        type = "message", duration = 5)
@@ -673,8 +672,7 @@ server <- function(input, output, session) {
 
       modtable <- es %>%
         summarise(n = n(), mean = mean(mod), sd = sd(mod), min = min(mod), max = max(mod))
-      rownames(modtable) <- substring(input$moderator, first = 4)
-      modtable[, 2:6] <- round(as.data.frame(modtable)[, 2:6], digits = 2)
+      modtable <- round(modtable, digits = 2)
       modelbeta <- metafor::rma.mv(
         yi = es_r,
         V = se^2,
@@ -685,9 +683,6 @@ server <- function(input, output, session) {
         method = "ML"
       )
       modtable$beta <- round(modelbeta$b[2], digits = 2)
-      modtable$vars <- NULL
-      modtable$range <- NULL
-      modtable$se <- NULL
     } else { # factor
       modtable <- data.frame(
         "Moderator_Levels" = substring(rownames(model$b), first = 4),

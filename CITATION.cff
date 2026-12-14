@@ -1,0 +1,235 @@
+cff-version: 1.2.0
+message: >-
+  Cite this software when using the R package. If you used FReD data, also
+  cite the dataset separately. Use the version-specific DOI from the
+  CITATION.cff file included in the Zenodo release you analysed.
+type: software
+title: "FReD: Interfaces to the FORRT Replication Database"
+version: "0.2.0"
+license: MIT
+repository-code: https://github.com/forrtproject/fred
+url: https://forrt.org/fred/
+authors:
+  - family-names: Röseler
+    given-names: Lukas
+    orcid: https://orcid.org/0000-0002-6446-1901
+  - family-names: Wallrich
+    given-names: Lukas
+    orcid: https://orcid.org/0000-0003-2121-5177
+  - family-names: Hartmann
+    given-names: Helena
+    orcid: https://orcid.org/0000-0002-1331-6683
+  - family-names: Azevedo
+    given-names: Flavio
+    orcid: https://orcid.org/0000-0001-9000-8513
+references:
+  - type: article
+    title: "The Replication Database: Documenting the Replicability of Psychological Science"
+    doi: 10.5334/jopd.101
+    year: 2024
+    journal: "Journal of Open Psychology Data"
+    authors:
+      - {family-names: "Röseler", given-names: "Lukas"}
+      - {family-names: "Kaiser", given-names: "Leonard"}
+      - {family-names: "Doetsch", given-names: "Christopher"}
+      - {family-names: "Klett", given-names: "Noah"}
+      - {family-names: "Seida", given-names: "Christian"}
+      - {family-names: "Schütz", given-names: "Astrid"}
+      - {family-names: "Aczel", given-names: "Balazs"}
+      - {family-names: "Adelina", given-names: "Nadia"}
+      - {family-names: "Agostini", given-names: "Valeria"}
+      - {family-names: "Alarie", given-names: "Samuel"}
+      - {family-names: "Albayrak-Aydemir", given-names: "Nihan"}
+      - {family-names: "Aldoh", given-names: "Alaa"}
+      - {family-names: "Al-Hoorie", given-names: "Ali H."}
+      - {family-names: "Azevedo", given-names: "Flavio"}
+      - {family-names: "Baker", given-names: "Bradley J."}
+      - {family-names: "Barth", given-names: "Charlotte Lilian"}
+      - {family-names: "Beitner", given-names: "Julia"}
+      - {family-names: "Brick", given-names: "Cameron"}
+      - {family-names: "Brohmer", given-names: "Hilmar"}
+      - {family-names: "Chandrashekar", given-names: "Subramanya Prasad"}
+      - {family-names: "Chung", given-names: "Kai Li"}
+      - {family-names: "Cockcroft", given-names: "Jamie P."}
+      - {family-names: "Cummins", given-names: "Jamie"}
+      - {family-names: "Diveica", given-names: "Veronica"}
+      - {family-names: "Dumbalska", given-names: "Tsvetomira"}
+      - {family-names: "Efendic", given-names: "Emir"}
+      - {family-names: "Elsherif", given-names: "Mahmoud"}
+      - {family-names: "Evans", given-names: "Thomas"}
+      - {family-names: "Feldman", given-names: "Gilad"}
+      - {family-names: "Fillon", given-names: "Adrien"}
+      - {family-names: "Förster", given-names: "Nico"}
+      - {family-names: "Frese", given-names: "Joris"}
+      - {family-names: "Genschow", given-names: "Oliver"}
+      - {family-names: "Giannouli", given-names: "Vaitsa"}
+      - {family-names: "Gjoneska", given-names: "Biljana"}
+      - {family-names: "Gnambs", given-names: "Timo"}
+      - {family-names: "Gourdon-Kanhukamwe", given-names: "Amélie"}
+      - {family-names: "Graham", given-names: "Christopher J."}
+      - {family-names: "Hartmann", given-names: "Helena"}
+      - {family-names: "Haviva", given-names: "Clove"}
+      - {family-names: "Herderich", given-names: "Alina"}
+      - {family-names: "Hilbert", given-names: "Leon P."}
+      - {family-names: "Holgado", given-names: "Darías"}
+      - {family-names: "Hussey", given-names: "Ian"}
+      - {family-names: "Ilchovska", given-names: "Zlatomira G."}
+      - {family-names: "Kalandadze", given-names: "Tamara"}
+      - {family-names: "Karhulahti", given-names: "Veli-Matti"}
+      - {family-names: "Kasseckert", given-names: "Leon"}
+      - {family-names: "Klingelhöfer-Jens", given-names: "Maren"}
+      - {family-names: "Koppold", given-names: "Alina"}
+      - {family-names: "Korbmacher", given-names: "Max"}
+      - {family-names: "Kulke", given-names: "Louisa"}
+      - {family-names: "Kuper", given-names: "Niclas"}
+      - {family-names: "LaPlume", given-names: "Annalise"}
+      - {family-names: "Leech", given-names: "Gavin"}
+      - {family-names: "Lohkamp", given-names: "Feline"}
+      - {family-names: "Lou", given-names: "Nigel Mantou"}
+      - {family-names: "Lynott", given-names: "Dermot"}
+      - {family-names: "Maier", given-names: "Maximilian"}
+      - {family-names: "Meier", given-names: "Maria"}
+      - {family-names: "Montefinese", given-names: "Maria"}
+      - {family-names: "Moreau", given-names: "David"}
+      - {family-names: "Mrkva", given-names: "Kellen"}
+      - {family-names: "Nemcova", given-names: "Monika"}
+      - {family-names: "Oomen", given-names: "Danna"}
+      - {family-names: "Packheiser", given-names: "Julian"}
+      - {family-names: "Pandey", given-names: "Shubham"}
+      - {family-names: "Papenmeier", given-names: "Frank"}
+      - {family-names: "Paruzel-Czachura", given-names: "Mariola"}
+      - {family-names: "Pavlov", given-names: "Yuri G."}
+      - {family-names: "Pavlović", given-names: "Zoran"}
+      - {family-names: "Pennington", given-names: "Charlotte R."}
+      - {family-names: "Pittelkow", given-names: "Merle-Marie"}
+      - {family-names: "Plomp", given-names: "Willemijn"}
+      - {family-names: "Plonski", given-names: "Paul E."}
+      - {family-names: "Pronizius", given-names: "Ekaterina"}
+      - {family-names: "Pua", given-names: "Andrew Adrian"}
+      - {family-names: "Pypno-Blajda", given-names: "Katarzyna"}
+      - {family-names: "Rausch", given-names: "Manuel"}
+      - {family-names: "Rebholz", given-names: "Tobias R."}
+      - {family-names: "Richert", given-names: "Elena"}
+      - {family-names: "Röer", given-names: "Jan Philipp"}
+      - {family-names: "Ross", given-names: "Robert"}
+      - {family-names: "Schmidt", given-names: "Kathleen"}
+      - {family-names: "Skvortsova", given-names: "Aleksandrina"}
+      - {family-names: "Sperl", given-names: "Matthias F. J."}
+      - {family-names: "Tan", given-names: "Alvin W. M."}
+      - {family-names: "Thürmer", given-names: "J. Lukas"}
+      - {family-names: "Tołopiło", given-names: "Aleksandra"}
+      - {family-names: "Vanpaemel", given-names: "Wolf"}
+      - {family-names: "Vaughn", given-names: "Leigh Ann"}
+      - {family-names: "Verheyen", given-names: "Steven"}
+      - {family-names: "Wallrich", given-names: "Lukas"}
+      - {family-names: "Weber", given-names: "Lucia"}
+      - {family-names: "Wolska", given-names: "Julia K."}
+      - {family-names: "Zaneva", given-names: "Mirela"}
+      - {family-names: "Zhang", given-names: "Yikang"}
+  - type: unpublished
+    title: "Tracking and mainstreaming replications in the social, cognitive, and behavioral sciences"
+    doi: 10.31222/osf.io/ad2w6_v5
+    year: 2026
+    authors:
+      - {family-names: "Hartmann", given-names: "Helena"}
+      - {family-names: "Azevedo", given-names: "Flavio"}
+      - {family-names: "Röseler", given-names: "Lukas"}
+      - {family-names: "Wallrich", given-names: "Lukas"}
+      - {family-names: "Aldoh", given-names: "Alaa"}
+      - {family-names: "Elsherif", given-names: "Mahmoud Medhat"}
+      - {family-names: "Liu", given-names: "Meng"}
+      - {family-names: "O’Mahoney", given-names: "Rían"}
+      - {family-names: "Pavlović", given-names: "Zoran"}
+      - {family-names: "Reason", given-names: "Robert"}
+      - {family-names: "Skvortsova", given-names: "Aleksandrina"}
+      - {family-names: "Agostini", given-names: "Valeria"}
+      - {family-names: "Aitchison", given-names: "Laurence"}
+      - {family-names: "Al-Hoorie", given-names: "Ali H."}
+      - {family-names: "Albayrak", given-names: "Nihan"}
+      - {family-names: "Ammann", given-names: "Nora"}
+      - {family-names: "Anvari", given-names: "Farid"}
+      - {family-names: "Arriaga", given-names: "Patricia"}
+      - {family-names: "Baker", given-names: "Bradley James"}
+      - {family-names: "Aczel", given-names: "Balazs"}
+      - {family-names: "Bauer", given-names: "David J."}
+      - {family-names: "Beitner", given-names: "Julia"}
+      - {family-names: "Bhatt", given-names: "Hetvi"}
+      - {family-names: "Brick", given-names: "Cameron"}
+      - {family-names: "Brohmer", given-names: "Hilmar"}
+      - {family-names: "Brummernhenrich", given-names: "Benjamin"}
+      - {family-names: "Budd", given-names: "Emily"}
+      - {family-names: "Butler", given-names: "Anya"}
+      - {family-names: "Chandrashekar", given-names: "Subramanya Prasad"}
+      - {family-names: "Chen", given-names: "Sau-Chin"}
+      - {family-names: "Chung", given-names: "Kai Li"}
+      - {family-names: "Cockcroft", given-names: "Jamie Philip"}
+      - {family-names: "Crowe", given-names: "Paul"}
+      - {family-names: "Deane", given-names: "Oliver"}
+      - {family-names: "Diveica", given-names: "Veronica"}
+      - {family-names: "Draguns", given-names: "Andis"}
+      - {family-names: "Enright", given-names: "Sam"}
+      - {family-names: "Evans", given-names: "Thomas Rhys"}
+      - {family-names: "Exner", given-names: "Anna"}
+      - {family-names: "Feldman", given-names: "Gilad"}
+      - {family-names: "Fillon", given-names: "Adrien Alejandro"}
+      - {family-names: "Vieira", given-names: "Felipe Fontana"}
+      - {family-names: "Frese", given-names: "Joris"}
+      - {family-names: "Gattie", given-names: "Max"}
+      - {family-names: "Giannouli", given-names: "Vaitsa"}
+      - {family-names: "Gjoneska", given-names: "Biljana"}
+      - {family-names: "Gourdon-Kanhukamwe", given-names: "Amélie"}
+      - {family-names: "Graham", given-names: "Christopher James"}
+      - {family-names: "Hausenloy", given-names: "Jason"}
+      - {family-names: "Herderich", given-names: "Alina"}
+      - {family-names: "Ilchovska", given-names: "Zlatomira"}
+      - {family-names: "Imada", given-names: "Hirotaka"}
+      - {family-names: "Izydorczak", given-names: "Kamil"}
+      - {family-names: "Jeftic", given-names: "Alma"}
+      - {family-names: "Kalandadze", given-names: "Tamara"}
+      - {family-names: "Kastrinogiannis", given-names: "Alexandros"}
+      - {family-names: "Klingelhöfer-Jens", given-names: "Maren"}
+      - {family-names: "Kocalar", given-names: "Halil Emre"}
+      - {family-names: "Koppel", given-names: "Lina"}
+      - {family-names: "Koppold", given-names: "Alina"}
+      - {family-names: "Korbmacher", given-names: "Max"}
+      - {family-names: "LaPlume", given-names: "Annalise"}
+      - {family-names: "Lee", given-names: "Jaeho"}
+      - {family-names: "Lou", given-names: "Nigel Mantou"}
+      - {family-names: "Lynott", given-names: "Dermot"}
+      - {family-names: "Maiya", given-names: "Sharan"}
+      - {family-names: "McSharry", given-names: "David"}
+      - {family-names: "Meidenbauer", given-names: "Kimberly Lewis"}
+      - {family-names: "Meier", given-names: "Maria"}
+      - {family-names: "Micheli", given-names: "Leticia"}
+      - {family-names: "Montefinese", given-names: "Maria"}
+      - {family-names: "Moreau", given-names: "David"}
+      - {family-names: "Moser", given-names: "Nadja K."}
+      - {family-names: "Mrkva", given-names: "Kellen"}
+      - {family-names: "Narkar", given-names: "Niyatee"}
+      - {family-names: "Nemcova", given-names: "Monika"}
+      - {family-names: "O'Mahony", given-names: "Aoife"}
+      - {family-names: "Packheiser", given-names: "Julian"}
+      - {family-names: "Pandey", given-names: "Shubham"}
+      - {family-names: "Pittelkow", given-names: "Merle-Marie"}
+      - {family-names: "Plomp", given-names: "Willemijn"}
+      - {family-names: "Plonski", given-names: "Paul E."}
+      - {family-names: "Pronizius", given-names: "Ekaterina"}
+      - {family-names: "Richert", given-names: "Elena"}
+      - {family-names: "Röer", given-names: "Jan Philipp"}
+      - {family-names: "Ross", given-names: "Robert M"}
+      - {family-names: "Schmidt", given-names: "Kathleen"}
+      - {family-names: "Sempere", given-names: "Nuño"}
+      - {family-names: "Sperl", given-names: "Matthias F.J."}
+      - {family-names: "Stevens", given-names: "Jeffrey R"}
+      - {family-names: "Tan", given-names: "Alvin Wei Ming"}
+      - {family-names: "Tiulpakova", given-names: "Marina"}
+      - {family-names: "Tołopiło", given-names: "Aleksandra"}
+      - {family-names: "Tunca", given-names: "Burak"}
+      - {family-names: "Vanpaemel", given-names: "Wolf"}
+      - {family-names: "Vaughn", given-names: "Leigh Ann"}
+      - {family-names: "Verheyen", given-names: "Steven"}
+      - {family-names: "Wolska", given-names: "Julia"}
+      - {family-names: "Yeung", given-names: "Siu Kit"}
+      - {family-names: "Zaneva", given-names: "Mirela"}
+      - {family-names: "Leech", given-names: "Gavin"}
+      - {family-names: "Pennington", given-names: "Charlotte Rebecca"}

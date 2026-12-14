@@ -13,6 +13,6 @@ create_citation(cache = TRUE)
 A markdown-formatted citation for the FReD dataset.
 }
 \description{
-Returns the citation for the latest version of the FReD dataset on Zenodo,
+Returns the citation for the selected version of the FReD dataset on Zenodo,
 created from the metadata of the Zenodo record.
 }

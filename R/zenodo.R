@@ -23,6 +23,25 @@ zenodo_latest_record <- function(cache = TRUE) {
   record
 }
 
+# Recognise the versioned file URLs from the Zenodo API and record pages.
+fred_record_id <- function() {
+  url <- sub("[?#].*$", "", Sys.getenv("FRED_DATA_URL"))
+  pattern <- "^https://zenodo[.]org/(api/)?records/([0-9]+)/files/[^/]+(/content)?$"
+  if (grepl(pattern, url)) sub(pattern, "\\2", url) else NULL
+}
+
+fred_record <- function(cache = TRUE) {
+  id <- fred_record_id()
+  if (is.null(id)) return(zenodo_latest_record(cache = cache))
+  if (cache && identical(as.character(.cache$pinned_record$id), id)) {
+    return(.cache$pinned_record)
+  }
+  record <- zenodo_get_json(paste0("https://zenodo.org/api/records/", id))
+  if (!identical(as.character(record$id), id)) stop("Unexpected Zenodo record")
+  .cache$pinned_record <- record
+  record
+}
+
 zenodo_get_json <- function(url, query = NULL, timeout = 15) {
   response <- httr::GET(url, query = query, httr::timeout(timeout))
   httr::stop_for_status(response, task = "query the Zenodo API")
