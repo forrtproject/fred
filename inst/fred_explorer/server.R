@@ -672,8 +672,7 @@ server <- function(input, output, session) {
 
       modtable <- es %>%
         summarise(n = n(), mean = mean(mod), sd = sd(mod), min = min(mod), max = max(mod))
-      rownames(modtable) <- substring(input$moderator, first = 4)
-      modtable[, 2:6] <- round(as.data.frame(modtable)[, 2:6], digits = 2)
+      modtable <- round(modtable, digits = 2)
       modelbeta <- metafor::rma.mv(
         yi = es_r,
         V = se^2,
@@ -684,9 +683,6 @@ server <- function(input, output, session) {
         method = "ML"
       )
       modtable$beta <- round(modelbeta$b[2], digits = 2)
-      modtable$vars <- NULL
-      modtable$range <- NULL
-      modtable$se <- NULL
     } else { # factor
       modtable <- data.frame(
         "Moderator_Levels" = substring(rownames(model$b), first = 4),
