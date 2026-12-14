@@ -24,14 +24,14 @@
 #' compare_effectsizes(r1, n1, r2, n2)
 #' @noRd
 
-compare_effectsizes <- function(r1, n1, r2, n2) {
+compare_effectsizes <- function(r1, n1, r2, n2, alpha = 0.05) {
   # Fixed-effect inverse-variance pooling on Fisher's z scale. For two
   # independent estimates, Cochran's Q is their squared standardised difference.
   a <- fisher_effect(r1, n1)
   b <- fisher_effect(r2, n2)
   weight <- 1 / a$vi + 1 / b$vi
   pooled <- (a$z / a$vi + b$z / b$vi) / weight
-  margin <- qnorm(0.975) / sqrt(weight)
+  margin <- qnorm(alpha / 2, lower.tail = FALSE) / sqrt(weight)
   Q <- (a$z - b$z)^2 / (a$vi + b$vi)
   data.frame(est = tanh(pooled), ci_lb = tanh(pooled - margin),
              ci_ub = tanh(pooled + margin), QEp = stats::pchisq(Q, 1, lower.tail = FALSE))
@@ -192,10 +192,18 @@ resolve_significance <- function(es, n, pval_value = NULL, pval_type = NULL, pva
 #'        exact equality (`"="`) when omitted.
 #' @param pval_tails_o Character or numeric. Optional tail specification for `pval_value_o`
 #'        (the `pval_tails_o` column of FReD, e.g., `"1 (one)"` vs `"2 (two)"`). One-tailed p-values
-#'        are doubled (`pmin(2 * p, 1)`) before comparing against two-tailed alpha = 0.05; omitted or
+#'        are doubled (`pmin(2 * p, 1)`) before comparing against the two-tailed threshold `alpha`; omitted or
 #'        missing values are treated as two-tailed.
 #' @param pval_tails_r Character or numeric. Optional tail specification for `pval_value_r`
 #'        (the `pval_tails_r` column of FReD). Handled identically to `pval_tails_o`.
+#'
+#' @param alpha Significance level for this assessment, a single number strictly
+#'   between 0 and 1 (default 0.05). Significance tests are two-sided and
+#'   confidence and prediction intervals have coverage `1 - alpha`. The upper-tail
+#'   Q-test uses the same threshold, including in `homogeneity_significance`.
+#'   Lowering `alpha` makes significance harder to establish and heterogeneity
+#'   harder to detect. Small telescopes retains its 33% power target and uses
+#'   `alpha` for the original directional test. Reported outcomes are unchanged.
 #'
 #' @details
 #' Aggregated significance and both homogeneity criteria use a fixed-effect
@@ -214,7 +222,7 @@ resolve_significance <- function(es, n, pval_value = NULL, pval_type = NULL, pva
 #'   are opt-in: when omitted (the default, used by the FReD Explorer), significance is computed
 #'   solely from `es` and `n` via two-tailed `p_from_r()`. When supplied, coded p-values are
 #'   evaluated first (with one-tailed values doubled to the two-tailed scale) and `p_from_r()` is
-#'   used as a fallback wherever a coded p-value is missing or indeterminate at alpha = 0.05.}
+#'   used as a fallback wherever a coded p-value is missing or indeterminate at the chosen `alpha`.}
 #'   \item{significance_agg}{Aggregates the effect sizes from the original and replication studies using a meta-analytic approach and
 #'   assesses whether the combined effect is significantly different from zero.}
 #'   \item{consistency_ci}{Checks whether the *original* effect size falls within the confidence interval of the *replication* effect size,
@@ -245,6 +253,7 @@ resolve_significance <- function(es, n, pval_value = NULL, pval_type = NULL, pva
 #' es_r <- 0.25 # Effect size from the replication study
 #' n_r <- 120   # Sample size of the replication study
 #' assess_replication_outcome(es_o, n_o, es_r, n_r, "significance_r")
+#' assess_replication_outcome(es_o, n_o, es_r, n_r, "significance_r", alpha = 0.01)
 #' assess_replication_outcome(es_o, n_o, es_r, n_r, "reported_success", reported_success = "mixed")
 #'
 #' @export
@@ -253,7 +262,8 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
                                        reported_success = NULL, result = NULL,
                                        pval_value_o = NULL, pval_type_o = NULL,
                                        pval_value_r = NULL, pval_type_r = NULL,
-                                       pval_tails_o = NULL, pval_tails_r = NULL) {
+                                       pval_tails_o = NULL, pval_tails_r = NULL,
+                                       alpha = 0.05) {
 
   # Check that relevant arguments are numeric and have compatible lengths (allowing length-1 recycling)
   checkmate::assert_numeric(es_o)
@@ -261,6 +271,9 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
   checkmate::assert_numeric(es_r)
   checkmate::assert_numeric(n_r)
   checkmate::assert_string(criterion)
+  if (!is.numeric(alpha) || length(alpha) != 1L || !is.finite(alpha) || alpha <= 0 || alpha >= 1) {
+    stop("alpha must be a single numeric value strictly between 0 and 1", call. = FALSE)
+  }
 
   lens <- c(length(es_o), length(n_o), length(es_r), length(n_r))
   n_rows <- if (any(lens == 0L)) 0L else max(lens)
@@ -309,8 +322,8 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
 
     #LR: should sig test for replication effects here be one-tailed?
     #LR: should inconsistent direction be always included here? I'd say yes.
-    os_sig <- resolve_significance(df$es_o, df$n_o, pval_value_o, pval_type_o, pval_tails_o)
-    rep_sig <- resolve_significance(df$es_r, df$n_r, pval_value_r, pval_type_r, pval_tails_r)
+    os_sig <- resolve_significance(df$es_o, df$n_o, pval_value_o, pval_type_o, pval_tails_o, alpha = alpha)
+    rep_sig <- resolve_significance(df$es_r, df$n_r, pval_value_r, pval_type_r, pval_tails_r, alpha = alpha)
 
     df %>%
       dplyr::mutate(
@@ -341,7 +354,7 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
 
   assess_agg_significance <- function(df) {
 
-    effect_comparison <- compare_effectsizes(df$es_o, df$n_o, df$es_r, df$n_r)
+    effect_comparison <- compare_effectsizes(df$es_o, df$n_o, df$es_r, df$n_r, alpha = alpha)
     has_dir <- !is.na(df$es_o) & df$es_o != 0
     same_dir <- has_dir & ifelse(df$es_o < 0, effect_comparison$ci_ub < 0, effect_comparison$ci_lb > 0)
     opp_dir <- has_dir & ifelse(df$es_o < 0, effect_comparison$ci_lb > 0, effect_comparison$ci_ub < 0)
@@ -377,7 +390,7 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
     # we already have CIs in our processed data - so no real need to calculate them again, but can do for clarity
     # LR: I switched to our own function as it is vectorised
 
-    cis <- compute_ci_r(df$es_r, df$n_r)
+    cis <- compute_ci_r(df$es_r, df$n_r, conf.level = 1 - alpha)
 
     df %>%
       dplyr::mutate(
@@ -398,7 +411,7 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
 
   assess_rep_consistency_with_pi <- function(df) {
     #LR: note that the replication's N should be included here, as larger N there lead to narrower PIs
-    pred_intervals <- calculate_prediction_interval(df$es_o, df$n_o, df$n_r)
+    pred_intervals <- calculate_prediction_interval(df$es_o, df$n_o, df$n_r, confidence_level = 1 - alpha)
 
     df %>%
       dplyr::mutate(
@@ -418,13 +431,13 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
   }
 
   assess_homogeneity <- function(df) {
-    effect_comparison <- compare_effectsizes(df$es_o, df$n_o, df$es_r, df$n_r)
+    effect_comparison <- compare_effectsizes(df$es_o, df$n_o, df$es_r, df$n_r, alpha = alpha)
 
     df %>%
       dplyr::mutate(
         outcome_detailed = dplyr::case_when(
-          effect_comparison$QEp < 0.05 ~ "effects are heterogeneous",
-          effect_comparison$QEp >= 0.05 ~ "effects are not heterogeneous",
+          effect_comparison$QEp < alpha ~ "effects are heterogeneous",
+          effect_comparison$QEp >= alpha ~ "effects are not heterogeneous",
           .default = NA_character_
         ),
         outcome = dplyr::case_when(
@@ -442,8 +455,8 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
     # LR: should any replications were OS is not significant be shown as such? I am not sure about the success case - but
     # consistent non-significance cannot be coded as failure? Currently all non-significant OS are coded as "OS not significant"
 
-    effect_comparison <- compare_effectsizes(df$es_o, df$n_o, df$es_r, df$n_r)
-    os_sig <- resolve_significance(df$es_o, df$n_o, pval_value_o, pval_type_o, pval_tails_o)
+    effect_comparison <- compare_effectsizes(df$es_o, df$n_o, df$es_r, df$n_r, alpha = alpha)
+    os_sig <- resolve_significance(df$es_o, df$n_o, pval_value_o, pval_type_o, pval_tails_o, alpha = alpha)
     has_dir <- !is.na(df$es_o) & df$es_o != 0
     sig_same_dir <- has_dir & ifelse(df$es_o < 0, effect_comparison$ci_ub < 0, effect_comparison$ci_lb > 0)
     sig_opp_dir <- has_dir & ifelse(df$es_o < 0, effect_comparison$ci_lb > 0, effect_comparison$ci_ub < 0)
@@ -453,12 +466,12 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
     df %>%
       dplyr::mutate(
         outcome_detailed = dplyr::case_when(
-          effect_comparison$QEp >= 0.05 & sig_same_dir ~ "effect sizes are homogeneous and jointly significantly different from 0",
-          effect_comparison$QEp >= 0.05 & sig_opp_dir ~ "effect sizes are homogeneous but jointly significant in opposite direction",
-          effect_comparison$QEp >= 0.05 & not_sig ~ "effect sizes are homogeneous but not significant",
-          effect_comparison$QEp < 0.05 & sig_same_dir ~ "effect sizes are not homogeneous but jointly significantly different from 0",
-          effect_comparison$QEp < 0.05 & sig_opp_dir ~ "effect sizes are not homogeneous and jointly significant in opposite direction",
-          effect_comparison$QEp < 0.05 & not_sig ~ "effect sizes are not homogeneous and not significant",
+          effect_comparison$QEp >= alpha & sig_same_dir ~ "effect sizes are homogeneous and jointly significantly different from 0",
+          effect_comparison$QEp >= alpha & sig_opp_dir ~ "effect sizes are homogeneous but jointly significant in opposite direction",
+          effect_comparison$QEp >= alpha & not_sig ~ "effect sizes are homogeneous but not significant",
+          effect_comparison$QEp < alpha & sig_same_dir ~ "effect sizes are not homogeneous but jointly significantly different from 0",
+          effect_comparison$QEp < alpha & sig_opp_dir ~ "effect sizes are not homogeneous and jointly significant in opposite direction",
+          effect_comparison$QEp < alpha & not_sig ~ "effect sizes are not homogeneous and not significant",
           .default = NA_character_
         ),
         outcome = dplyr::case_when(
@@ -486,7 +499,7 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
   assess_small_telescopes <- function(df) {
     df %>%
       dplyr::mutate(
-        es_with_33power = find_r_for_power(.33, .data$n_o),
+        es_with_33power = find_r_for_power(.33, .data$n_o, alpha = alpha),
         es_r_aligned = ifelse(!is.na(.data$es_o) & .data$es_o < 0, -.data$es_r, .data$es_r),
         outcome_detailed = dplyr::case_when(
           .data$es_r_aligned >= .data$es_with_33power ~ "original study had >= 33% power to detect replication effect",

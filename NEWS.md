@@ -14,6 +14,7 @@ This version history contains noteworthy changes. For a full history of changes,
 - Explorer moderator models now weight replication effects by replication sample size. Numeric slopes and their tests use the same model with an intercept. Slopes are on the Fisher z scale, while group means and their confidence limits are reported as correlations.
 
 ## New features
+- `assess_replication_outcome()` accepts `alpha` for sensitivity analyses. The default remains 0.05. A lower threshold makes significance harder to establish but widens intervals and makes heterogeneity harder to detect. Reported Success is unaffected.
 - Added **Reported Success** as a success criterion in `assess_replication_outcome()` (`criterion = "reported_success"`) and the FReD Explorer. It uses the outcome reported by the replication authors, as coded in the `reported_success` variable, and matches the criterion of the same name in the web-based Explorer. The default criterion is unchanged.
 - `assess_replication_outcome()` can now optionally evaluate coded p-values from the dataset (with fallback to `p_from_r()`) for `"significance_r"` and `"homogeneity_significance"`; see `?assess_replication_outcome` for details ([5e631e5](https://github.com/forrtproject/FReD/commit/5e631e5)).
 
