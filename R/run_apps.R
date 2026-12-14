@@ -50,6 +50,7 @@ run_app <- function(offer_install = interactive(), app = "fred_explorer", in_bac
     stop("App did not become ready within the timeout period. Please have a look at the background job output to see why and report any errors. If you are on a slow internet connection, consider setting a longer timeout in the function call, or using the dataset included with the package by running `use_FReD_offline()`")
   }
 
+  if (is.null(port)) port <- find_free_port()
   if (check_port(port)) {
     message(glue::glue("Port {port} is already in use. The app may be running already."))
     user_input <- utils::menu(c("Open that location in the browser", "Use a new port", "Abort"), title = "Select an option:")
@@ -75,33 +76,25 @@ run_app <- function(offer_install = interactive(), app = "fred_explorer", in_bac
 
   # find and launch the app
   appDir <- system.file(app, package = "FReD")
+  if (!dir.exists(appDir)) {
+    stop("Could not find the app directory. Try reinstalling FReD.", call. = FALSE)
+  }
+
+  if (in_background) {
+    in_background <- tryCatch({
+      start_explorer_job(appDir, port)
+      TRUE
+    }, error = function(e) {
+      message("Could not start the RStudio job: ", conditionMessage(e),
+              "\nStarting the app in the console instead.")
+      FALSE
+    })
+  }
 
   if (!in_background) {
-    if (is.null(port)) {
-      port <- find_free_port()
-    }
     if (auto_close) cli::cli_inform("NB: The app will stop automatically when you close or refresh the browser window.")
-    shiny::runApp(appDir, display.mode = "normal", port = port)
+    return(shiny::runApp(appDir, display.mode = "normal", port = port))
   } else {
-    f <- tempfile(fileext = ".R")
-    launch_code <- glue::glue("
-    tryCatch({{library(FReD)}}, error = function(e) {{
-      message('FReD package could not be loaded. Try re-installing FReD.', call. = FALSE)
-    }})
-    appDir <- '{appDir}'
-    if (appDir == '') {{
-      stop('Could not find the app directory. Try re-installing FReD.', call. = FALSE)
-    }}
-    shiny::runApp(appDir = '{appDir}', display.mode = 'normal', quiet = TRUE, host = '127.0.0.1', port = {port})
-    ")
-    writeLines(launch_code, f)
-
-    tryCatch(eval(parse(text = glue::glue("invisible(rstudioapi::jobRunScript(path = '{f}', importEnv = TRUE, exportEnv = 'R_GlobalEnv', name = '{app} Shiny app'))"))), error = function(e) {
-      message("App could not be loaded in background - likely due to an issue with tempfile permissions. Starting in Console instead.")
-      run_app(offer_install = offer_install, app = app, in_background = FALSE, port = port)
-      return(TRUE)
-    })
-
     rstudioapi::executeCommand(commandId = "activateConsole")
 
     app_url <- glue::glue("http://127.0.0.1:{port}")
@@ -113,6 +106,20 @@ run_app <- function(offer_install = interactive(), app = "fred_explorer", in_bac
                       ifelse(auto_close, "NB: The app will stop automatically when you close or refresh the browser window.",
                       glue::glue("If you want to reopen it later, go to http://127.0.0.1:{port} in your browser. To stop the app, click on STOP in the Background Jobs pane."))))
   }
+}
+
+# Pass the job path directly to RStudio. Serialize the call so that quotes and
+# backslashes in the app directory remain literal, including on Windows.
+start_explorer_job <- function(app_dir, port, run_job = rstudioapi::jobRunScript) {
+  script <- tempfile(fileext = ".R")
+  launch <- substitute({
+    library(FReD)
+    shiny::runApp(appDir = DIR, display.mode = "normal", quiet = TRUE,
+                  host = "127.0.0.1", port = PORT)
+  }, list(DIR = app_dir, PORT = port))
+  dput(launch, file = script)
+  run_job(path = script, name = paste(basename(app_dir), "Shiny app"),
+          importEnv = FALSE, exportEnv = "")
 }
 
 check_rstudio <- function() {
