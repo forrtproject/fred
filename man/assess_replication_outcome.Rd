@@ -74,6 +74,12 @@ This function evaluates the outcomes of replication studies against the original
 various statistical criteria (see below, and \code{vignette("success_criteria")} for more details).
 }
 \details{
+Aggregated significance and both homogeneity criteria use a fixed-effect
+model on Fisher's z scale, with sampling variance \code{1 / (n - 3)}. Each study
+needs \code{n > 3} and \code{abs(r) < 1}. This variance is an approximation for
+effects converted to correlations from other measures. Earlier versions
+pooled raw correlations, so classifications can change.
+
 The function assesses the replication outcome using one of several criteria:
 \describe{
 \item{significance_r}{Evaluates the statistical significance of the replication

@@ -25,31 +25,24 @@
 #' @noRd
 
 compare_effectsizes <- function(r1, n1, r2, n2) {
-  if (length(r1) == 0L) {
-    return(data.frame(est = numeric(0), ci_lb = numeric(0), ci_ub = numeric(0), QEp = numeric(0)))
-  }
+  # Fixed-effect inverse-variance pooling on Fisher's z scale. For two
+  # independent estimates, Cochran's Q is their squared standardised difference.
+  a <- fisher_effect(r1, n1)
+  b <- fisher_effect(r2, n2)
+  weight <- 1 / a$vi + 1 / b$vi
+  pooled <- (a$z / a$vi + b$z / b$vi) / weight
+  margin <- qnorm(0.975) / sqrt(weight)
+  Q <- (a$z - b$z)^2 / (a$vi + b$vi)
+  data.frame(est = tanh(pooled), ci_lb = tanh(pooled - margin),
+             ci_ub = tanh(pooled + margin), QEp = stats::pchisq(Q, 1, lower.tail = FALSE))
+}
 
-  process_pair <- function(r1, n1, r2, n2) {
-    if (any(is.na(c(r1, n1, r2, n2))) || n1 <= 2 || n2 <= 2 || abs(r1) >= 1 || abs(r2) >= 1) {
-      return(data.frame(est = NA_real_, ci_lb = NA_real_, ci_ub = NA_real_, QEp = NA_real_))
-    }
-
-    # Calculate effect sizes for each study
-    r1_result <- metafor::escalc(ni = n1, ri = r1, measure = "COR")
-    r2_result <- metafor::escalc(ni = n2, ri = r2, measure = "COR")
-
-    # Meta-analysis on the two effect sizes
-    res <- metafor::rma(yi = c(r1_result$yi, r2_result$yi),
-                        vi = c(r1_result$vi, r2_result$vi),
-                        method = "FE")
-
-    return(data.frame(est = res$beta[1], ci_lb = res$ci.lb, ci_ub = res$ci.ub, QEp = res$QEp))
-  }
-
-  results <- mapply(process_pair, r1, n1, r2, n2, SIMPLIFY = FALSE)
-
-  do.call(rbind, results)
-
+fisher_effect <- function(r, n) {
+  valid <- is.finite(r) & abs(r) < 1 & is.finite(n) & n > 3
+  z <- vi <- rep(NA_real_, length(valid))
+  z[valid] <- atanh(rep_len(r, length(valid))[valid])
+  vi[valid] <- 1 / (rep_len(n, length(valid))[valid] - 3)
+  data.frame(z = z, vi = vi)
 }
 
 #' Parse coded p-value inequality type strings into canonical operators
@@ -205,6 +198,12 @@ resolve_significance <- function(es, n, pval_value = NULL, pval_type = NULL, pva
 #'        (the `pval_tails_r` column of FReD). Handled identically to `pval_tails_o`.
 #'
 #' @details
+#' Aggregated significance and both homogeneity criteria use a fixed-effect
+#' model on Fisher's z scale, with sampling variance `1 / (n - 3)`. Each study
+#' needs `n > 3` and `abs(r) < 1`. This variance is an approximation for
+#' effects converted to correlations from other measures. Earlier versions
+#' pooled raw correlations, so classifications can change.
+#'
 #' The function assesses the replication outcome using one of several criteria:
 #' \describe{
 #'   \item{significance_r}{Evaluates the statistical significance of the replication
