@@ -76,6 +76,9 @@ run_app <- function(offer_install = interactive(), app = "fred_explorer", in_bac
 
   # find and launch the app
   appDir <- system.file(app, package = "FReD")
+  if (!dir.exists(appDir)) {
+    stop("Could not find the app directory. Try reinstalling FReD.", call. = FALSE)
+  }
 
   if (in_background) {
     in_background <- tryCatch({

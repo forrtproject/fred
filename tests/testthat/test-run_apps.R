@@ -20,3 +20,14 @@ test_that("a failed job reports the cause and only launches in the console", {
                                         auto_close = FALSE), "job submission failed")
   expect_identical(result, "console")
 })
+
+test_that("missing app files stop before either launch path", {
+  old <- Sys.getenv("SHINY_FRED_AUTOCLOSE", unset = NA)
+  on.exit(if (is.na(old)) Sys.unsetenv("SHINY_FRED_AUTOCLOSE") else Sys.setenv(SHINY_FRED_AUTOCLOSE = old))
+  local_mocked_bindings(check_rstudio = function() TRUE,
+                        start_explorer_job = function(...) fail("Job submitted"))
+  for (background in c(TRUE, FALSE)) {
+    expect_error(run_app(app = "missing-app", port = NULL, in_background = background),
+                 "Could not find the app directory")
+  }
+})
