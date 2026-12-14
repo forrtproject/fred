@@ -1,6 +1,6 @@
 # Get FReD dataset citation
 
-Returns the citation for the latest version of the FReD dataset on
+Returns the citation for the selected version of the FReD dataset on
 Zenodo, created from the metadata of the Zenodo record.
 
 ## Usage

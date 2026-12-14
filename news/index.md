@@ -4,18 +4,23 @@
 
 ### Data source
 
+- The Explorer now shows the Zenodo release date separately from its own
+  update date.
 - FReD now downloads its data from the FReD release on Zenodo
   (<https://doi.org/10.5281/zenodo.24461606>) instead of OSF. The latest
   version is resolved through the Zenodo API when the data is first
   downloaded, and the package reads its `fred.csv` file. `FRED_DATA_URL`
   and `FRED_DATA_FILE` still override the default and accept .csv or
   .xlsx files.
-- [`create_citation()`](https://forrt.org/fred/reference/create_citation.md)
-  cites the FReD Zenodo record (latest version) instead of the FLoRA
-  citation, and
-  [`get_dataset_changelog()`](https://forrt.org/fred/reference/get_dataset_changelog.md)
-  returns the `CHANGELOG.md` of the latest Zenodo version, which lists
-  all versions, including the earlier releases on OSF.
+- Online,
+  [`create_citation()`](https://forrt.org/fred/reference/create_citation.md)
+  and the codebook follow versioned Zenodo API and record-page file
+  links in `FRED_DATA_URL`. Other URLs and local paths alone do not
+  identify a release, so the package uses the latest FReD metadata.
+  Offline, it uses the bundled snapshot.
+- [`get_dataset_changelog()`](https://forrt.org/fred/reference/get_dataset_changelog.md)
+  reads the cumulative changelog from the latest Zenodo release,
+  including earlier OSF releases.
 - [`load_variable_descriptions()`](https://forrt.org/fred/reference/load_variable_descriptions.md)
   (the Variables tab in the Explorer) reads the variable descriptions
   from the Zenodo codebook (`fred_codebook.csv`), plus the effect sizes
