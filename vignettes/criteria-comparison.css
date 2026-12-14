@@ -1,4 +1,5 @@
 #criteria-pairs {
+  container-type: inline-size;
   font: 14px/1.4 system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
   --line: color-mix(in srgb, currentColor 18%, transparent);
@@ -53,8 +54,12 @@
 #criteria-pairs .group b { font-size: 15px; }
 #criteria-pairs .readout { background: var(--soft); padding: 6px; font-size: 13px; }
 #criteria-pairs p { margin: 8px 0; font-size: 13px; }
-@media (max-width: 680px) {
+@container (max-width: 650px) {
   #criteria-pairs .detail { display: block; }
-  #criteria-pairs .guide { display: none; }
+  /* Keep the key in view as the wider matrix scrolls horizontally. */
+  #criteria-pairs .guide {
+    position: sticky; left: 0; right: auto; top: auto;
+    grid-column: 1 / -1; max-width: 100cqi; margin-bottom: 8px;
+  }
   #criteria-pairs .bar { font-size: 12px; }
 }
