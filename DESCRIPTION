@@ -37,6 +37,7 @@ Imports:
     stringr,
     zcurve
 Suggests: 
+    jsonlite,
     knitr,
     rmarkdown,
     rstudioapi,

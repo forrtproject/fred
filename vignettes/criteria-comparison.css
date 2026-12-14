@@ -1,0 +1,65 @@
+#criteria-pairs {
+  container-type: inline-size;
+  font: 14px/1.4 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  --line: color-mix(in srgb, currentColor 18%, transparent);
+  --soft: color-mix(in srgb, currentColor 6%, transparent);
+}
+#criteria-pairs button, #criteria-pairs select {
+  font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+}
+#criteria-pairs select { border: 1px solid var(--line); padding: 4px; max-width: 100%; }
+#criteria-pairs button:focus-visible, #criteria-pairs button:hover,
+#criteria-pairs .overview button[aria-pressed=true] {
+  outline: 2px solid currentColor; outline-offset: -2px;
+}
+#criteria-pairs .overview { margin: 14px 0; overflow: auto; }
+#criteria-pairs .matrix {
+  display: grid; grid-template-columns: repeat(7, minmax(62px, 1fr)) minmax(142px, 22%);
+  align-items: center; gap: 4px; position: relative;
+}
+#criteria-pairs .matrix button { background: #eff2f4; color: #102534; border-radius: 3px; }
+#criteria-pairs svg { display: block; width: 100%; font: 13px system-ui, sans-serif; }
+#criteria-pairs svg text { fill: currentColor; text-anchor: middle; }
+#criteria-pairs .criterion { padding-left: 4px; }
+#criteria-pairs .marked { font-weight: 700; text-decoration: underline #3197ce 2px; text-underline-offset: 3px; }
+#criteria-pairs .guide {
+  position: absolute; top: 0; right: 0; display: flex; align-items: center;
+  gap: 10px; font-size: 12px; line-height: 1.6; max-width: 48%;
+}
+#criteria-pairs .guide svg { width: 90px; flex-shrink: 0; background: #eff2f4; color: #102534; }
+#criteria-pairs .bar, #criteria-pairs .group {
+  display: grid; width: 100%; align-items: center; text-align: right;
+  padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+#criteria-pairs .bar { grid-template-columns: 32% 26% 26% 16%; }
+#criteria-pairs .bar :first-child, #criteria-pairs .group :first-child { text-align: left; }
+#criteria-pairs .bar span:nth-child(3) { text-align: left; border-left: 1px solid var(--line); }
+#criteria-pairs .bar span { padding: 0 4px; }
+#criteria-pairs .bar i { height: 12px; background: #2586be; margin: 3px; float: right; }
+#criteria-pairs .bar span:nth-child(3) i { float: left; }
+#criteria-pairs .summary { border-top: 1px solid var(--line); padding: 10px 0; }
+#criteria-pairs .summary strong { font-size: 16px; }
+#criteria-pairs .detail { display: grid; grid-template-columns: 53% 1fr; gap: 10px; align-items: center; }
+#criteria-pairs .gridline { stroke: currentColor; opacity: .15; }
+#criteria-pairs .mark0 { color: #164b87; }
+#criteria-pairs .mark1 { color: #079ebc; }
+#criteria-pairs .points { fill: currentColor; stroke: currentColor; stroke-width: .24; cursor: crosshair; }
+#criteria-pairs .points :is(.mark0,.mark1) { stroke: white; stroke-width: .12; fill-opacity: .86; }
+#criteria-pairs .points .mark2 { opacity: .22; stroke: none; }
+#criteria-pairs .points :is(.mark3,.mark4) { opacity: .35; fill: none; }
+#criteria-pairs .group { grid-template-columns: 42% 13% 18% 27%; font-size: 12px; }
+#criteria-pairs .group[aria-pressed=false] { opacity: .68; }
+#criteria-pairs .group[aria-pressed=false] span:first-child { text-decoration: line-through; }
+#criteria-pairs .group b { font-size: 15px; }
+#criteria-pairs .readout { background: var(--soft); padding: 6px; font-size: 13px; }
+#criteria-pairs p { margin: 8px 0; font-size: 13px; }
+@container (max-width: 650px) {
+  #criteria-pairs .detail { display: block; }
+  /* Keep the key in view as the wider matrix scrolls horizontally. */
+  #criteria-pairs .guide {
+    position: sticky; left: 0; right: auto; top: auto;
+    grid-column: 1 / -1; max-width: 100cqi; margin-bottom: 8px;
+  }
+  #criteria-pairs .bar { font-size: 12px; }
+}
