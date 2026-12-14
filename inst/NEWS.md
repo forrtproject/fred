@@ -9,6 +9,10 @@ This version history contains noteworthy changes. For a full history of changes,
 - `get_dataset_changelog()` reads the cumulative changelog from the latest Zenodo release, including earlier OSF releases.
 - `load_variable_descriptions()` (the Variables tab in the Explorer) reads the variable descriptions from the Zenodo codebook (`fred_codebook.csv`), plus the effect sizes and outcome that the package derives (`es_o`, `es_r`, `result`). They replace the 12 inbuilt descriptions, which used variable names from before version 0.2.0.
 
+## Changes to meta-analysis
+- Aggregated significance and the two homogeneity criteria now pool Fisher-transformed correlations with weights of `n - 3`. Results may differ from earlier versions, and pairs with either sample size at most three are no longer classified. Sampling variances for converted correlations are approximate.
+- Explorer moderator models now weight replication effects by replication sample size. Numeric slopes and their tests use the same model with an intercept. Slopes are on the Fisher z scale, while group means and their confidence limits are reported as correlations.
+
 ## New features
 - Added **Reported Success** as a success criterion in `assess_replication_outcome()` (`criterion = "reported_success"`) and the FReD Explorer. It uses the outcome reported by the replication authors, as coded in the `reported_success` variable, and matches the criterion of the same name in the web-based Explorer. The default criterion is unchanged.
 - `assess_replication_outcome()` can now optionally evaluate coded p-values from the dataset (with fallback to `p_from_r()`) for `"significance_r"` and `"homogeneity_significance"`; see `?assess_replication_outcome` for details ([5e631e5](https://github.com/forrtproject/FReD/commit/5e631e5)).

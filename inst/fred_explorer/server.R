@@ -601,20 +601,24 @@ server <- function(input, output, session) {
     es$mod <- es[, input$moderator]
     es <- es[!is.na(es$mod), ]
     es <- es[!is.na(es$ref_o), ]
-    es$se <- sqrt((1 - abs(es$es_o)^2) / (es$n_o - 2))
-    es
+    effects <- fisher_effect(es$es_r, es$n_r)
+    es$z_rep <- effects$z
+    es$vi_rep <- effects$vi
+    es[!is.na(es$z_rep), ]
   })
 
   model_computation <- reactive({
     es <- preprocessed_data()
     message("Estimate metafor")
+    # A numeric slope needs an intercept. For factors estimate one mean per level.
+    moderators <- if (is.numeric(es$mod)) ~ mod else ~ mod - 1
     mod <- metafor::rma.mv(
-      yi = es_r,
-      V = se^2,
+      yi = z_rep,
+      V = vi_rep,
       random = ~ 1 | ref_o,
       tdist = TRUE,
       data = es,
-      mods = ~ mod - 1,
+      mods = moderators,
       method = "ML",
       sparse = TRUE
     )
@@ -673,22 +677,13 @@ server <- function(input, output, session) {
       modtable <- es %>%
         summarise(n = n(), mean = mean(mod), sd = sd(mod), min = min(mod), max = max(mod))
       modtable <- round(modtable, digits = 2)
-      modelbeta <- metafor::rma.mv(
-        yi = es_r,
-        V = se^2,
-        random = ~ 1 | ref_o,
-        tdist = TRUE,
-        data = es,
-        mods = ~mod,
-        method = "ML"
-      )
-      modtable$beta <- round(modelbeta$b[2], digits = 2)
+      modtable$beta_fisher_z <- round(model$b[2], digits = 3)
     } else { # factor
       modtable <- data.frame(
         "Moderator_Levels" = substring(rownames(model$b), first = 4),
-        "r" = round(model$b, digits = 3),
-        "ci_lower" = round(model$ci.lb, digits = 3),
-        "ci_upper" = round(model$ci.ub, digits = 3)
+        "r" = round(tanh(as.numeric(model$b)), digits = 3),
+        "ci_lower" = round(tanh(model$ci.lb), digits = 3),
+        "ci_upper" = round(tanh(model$ci.ub), digits = 3)
         # , "k" = as.numeric(paste(table(es$mod)))
       )
     }
@@ -983,6 +978,19 @@ server <- function(input, output, session) {
   # Checker MA Table --------------------------------------------------------
 
 
+  checker_model <- function(df) {
+    original <- unique(data.frame(r = df$es_o, ref = df$ref_o, n = df$n_o))
+    replication <- data.frame(r = df$es_r, ref = df$ref_r, n = df$n_r)
+    original$type <- rep("Original", nrow(original))
+    replication$type <- rep("Replication", nrow(replication))
+    studies <- rbind(original, replication)
+    studies <- cbind(studies, fisher_effect(studies$r, studies$n))
+    studies <- studies[!is.na(studies$ref) & !is.na(studies$z), ]
+    req(all(c("Original", "Replication") %in% studies$type))
+    metafor::rma.mv(yi = z, V = vi, random = ~ 1 | ref, tdist = TRUE,
+                    data = studies, mods = ~ as.factor(type) - 1, method = "ML")
+  }
+
   output$flexiblecheckertable <- DT::renderDT({
     # this plot is based on the filtered entries from the checkertable
     df_temp <- data_source$df
@@ -1001,47 +1009,17 @@ server <- function(input, output, session) {
     # exclude NAs
     df_temp <- df_temp[!is.na(df_temp$result), ]
 
-    # compute se
-    df_temp$se_o <- sqrt((1 - abs(as.numeric(df_temp$es_o))^2) / (as.numeric(df_temp$n_o) - 2))
-    df_temp$se_r <- sqrt((1 - abs(as.numeric(df_temp$es_r))^2) / (as.numeric(df_temp$n_r) - 2))
-
-    redlong_original <- df_temp[, c("es_o", "ref_o", "n_o", "se_o")]
-    redlong_original$type <- "Original"
-    names(redlong_original) <- c("es", "ref", "n", "se", "type")
-    redlong_original <- redlong_original[!duplicated(redlong_original), ]
-
-    redlong_replication <- df_temp[, c("es_r", "ref_r", "n_r", "se_r")]
-    redlong_replication$type <- "Replication"
-    names(redlong_replication) <- c("es", "ref", "n", "se", "type")
-
-    # remova missing values
-    redlong <- rbind(redlong_original, redlong_replication)
-
-
-    redlong <- redlong[!is.na(redlong$ref), ]
-
-    model <- metafor::rma.mv(
-      yi = as.numeric(es),
-      V = se^2,
-      random = ~ 1 | ref,
-      tdist = TRUE,
-      data = redlong,
-      mods = ~ as.factor(type) - 1,
-      method = "ML"
-    )
-
-
-    summary(model)
+    model <- checker_model(df_temp)
 
     ma_table <- data.frame(
       "study_type" = as.character(c("Original", "Replication")),
-      "mean_r" = round(as.numeric(model$beta), 3),
-      "se" = round(as.numeric(model$se), 3),
-      "lower_ci" = round(as.numeric(model$ci.lb), 3),
-      "upper_ci" = round(as.numeric(model$ci.ub), 3),
+      "mean_r" = round(tanh(as.numeric(model$beta)), 3),
+      "se_fisher_z" = round(as.numeric(model$se), 3),
+      "lower_ci" = round(tanh(as.numeric(model$ci.lb)), 3),
+      "upper_ci" = round(tanh(as.numeric(model$ci.ub)), 3),
       "n" = c(
-        sum(redlong$type == "Original"),
-        sum(redlong$type == "Replication")
+        sum(model$data$type == "Original"),
+        sum(model$data$type == "Replication")
       )
     )
 
@@ -1062,34 +1040,7 @@ server <- function(input, output, session) {
     # exclude NAs
     df_temp <- df_temp[!is.na(df_temp$result), ]
 
-    # compute se
-    df_temp$se_o <- sqrt((1 - abs(as.numeric(df_temp$es_o))^2) / (as.numeric(df_temp$n_o) - 2))
-    df_temp$se_r <- sqrt((1 - abs(as.numeric(df_temp$es_r))^2) / (as.numeric(df_temp$n_r) - 2))
-
-    redlong_original <- df_temp[, c("es_o", "ref_o", "n_o", "se_o")]
-    redlong_original$type <- "Original"
-    names(redlong_original) <- c("es", "ref", "n", "se", "type")
-    redlong_original <- redlong_original[!duplicated(redlong_original), ]
-
-    redlong_replication <- df_temp[, c("es_r", "ref_r", "n_r", "se_r")]
-    redlong_replication$type <- "Replication"
-    names(redlong_replication) <- c("es", "ref", "n", "se", "type")
-
-    # remova missing values
-    redlong <- rbind(redlong_original, redlong_replication)
-
-
-    redlong <- redlong[!is.na(redlong$ref), ]
-
-    model <- metafor::rma.mv(
-      yi = as.numeric(es),
-      V = se^2,
-      random = ~ 1 | ref,
-      tdist = TRUE,
-      data = redlong,
-      mods = ~ as.factor(type) - 1,
-      method = "ML"
-    )
+    model <- checker_model(df_temp)
 
     HTML(ma_text <- paste("<br><br><h5>On average and using a random-effects meta-analysis, original effect sizes were ",
       ifelse(model$pval[1] < .05, "", "not "),
