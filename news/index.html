@@ -53,6 +53,11 @@
 <code><a href="../reference/load_variable_descriptions.html">load_variable_descriptions()</a></code> (the Variables tab in the Explorer) reads the variable descriptions from the Zenodo codebook (<code>fred_codebook.csv</code>), plus the effect sizes and outcome that the package derives (<code>es_o</code>, <code>es_r</code>, <code>result</code>). They replace the 12 inbuilt descriptions, which used variable names from before version 0.2.0.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="changes-to-meta-analysis-development-version">Changes to meta-analysis<a class="anchor" aria-label="anchor" href="#changes-to-meta-analysis-development-version"></a></h3>
+<ul><li>Aggregated significance and the two homogeneity criteria now pool Fisher-transformed correlations with weights of <code>n - 3</code>. Results may differ from earlier versions, and pairs with either sample size at most three are no longer classified. Sampling variances for converted correlations are approximate.</li>
+<li>Explorer moderator models now weight replication effects by replication sample size. Numeric slopes and their tests use the same model with an intercept. Slopes are on the Fisher z scale, while group means and their confidence limits are reported as correlations.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
 <ul><li>Added <strong>Reported Success</strong> as a success criterion in <code><a href="../reference/assess_replication_outcome.html">assess_replication_outcome()</a></code> (<code>criterion = "reported_success"</code>) and the FReD Explorer. It uses the outcome reported by the replication authors, as coded in the <code>reported_success</code> variable, and matches the criterion of the same name in the web-based Explorer. The default criterion is unchanged.</li>
 <li>

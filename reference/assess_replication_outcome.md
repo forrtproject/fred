@@ -114,6 +114,12 @@ label.
 
 ## Details
 
+Aggregated significance and both homogeneity criteria use a fixed-effect
+model on Fisher's z scale, with sampling variance `1 / (n - 3)`. Each
+study needs `n > 3` and `abs(r) < 1`. This variance is an approximation
+for effects converted to correlations from other measures. Earlier
+versions pooled raw correlations, so classifications can change.
+
 The function assesses the replication outcome using one of several
 criteria:
 

@@ -148,7 +148,12 @@ For <code>criterion = "reported_success"</code>, all three columns contain the r
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The function assesses the replication outcome using one of several criteria:</p><dl><dt>significance_r</dt>
+    <p>Aggregated significance and both homogeneity criteria use a fixed-effect
+model on Fisher's z scale, with sampling variance <code>1 / (n - 3)</code>. Each study
+needs <code>n &gt; 3</code> and <code>abs(r) &lt; 1</code>. This variance is an approximation for
+effects converted to correlations from other measures. Earlier versions
+pooled raw correlations, so classifications can change.</p>
+<p>The function assesses the replication outcome using one of several criteria:</p><dl><dt>significance_r</dt>
 <dd><p>Evaluates the statistical significance of the replication
 effect (and whether its direction is consistent with the original effect). If
 the original study was not significant, this is highlighted as <code>"OS not significant"</code>
