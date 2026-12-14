@@ -1,7 +1,8 @@
 cff-version: 1.2.0
 message: >-
-  Cite this software when using the R package. For the data, also cite the
-  specific FReD release you analysed from https://doi.org/10.5281/zenodo.24461606.
+  Cite this software when using the R package. If you used FReD data, also
+  cite the dataset separately. Use the version-specific DOI from the
+  CITATION.cff file included in the Zenodo release you analysed.
 type: software
 title: "FReD: Interfaces to the FORRT Replication Database"
 version: "0.2.0"
