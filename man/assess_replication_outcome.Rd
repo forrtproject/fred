@@ -17,7 +17,8 @@ assess_replication_outcome(
   pval_value_r = NULL,
   pval_type_r = NULL,
   pval_tails_o = NULL,
-  pval_tails_r = NULL
+  pval_tails_r = NULL,
+  alpha = 0.05
 )
 }
 \arguments{
@@ -57,11 +58,20 @@ exact equality (\code{"="}) when omitted.}
 
 \item{pval_tails_o}{Character or numeric. Optional tail specification for \code{pval_value_o}
 (the \code{pval_tails_o} column of FReD, e.g., \code{"1 (one)"} vs \code{"2 (two)"}). One-tailed p-values
-are doubled (\code{pmin(2 * p, 1)}) before comparing against two-tailed alpha = 0.05; omitted or
+are doubled (\code{pmin(2 * p, 1)}) before comparing against the two-tailed threshold \code{alpha}; omitted or
 missing values are treated as two-tailed.}
 
 \item{pval_tails_r}{Character or numeric. Optional tail specification for \code{pval_value_r}
 (the \code{pval_tails_r} column of FReD). Handled identically to \code{pval_tails_o}.}
+
+\item{alpha}{Significance level for this assessment, a single number strictly
+between 0 and 1 (default 0.05). Significance tests are two-sided and
+confidence and prediction intervals have coverage \code{1 - alpha}. The upper-tail
+Q-test uses the same threshold, including in \code{homogeneity_significance}.
+Lowering \code{alpha} makes significance harder to establish and heterogeneity
+harder to detect. Small telescopes retains its 33\% power target and uses
+\code{alpha} for the original directional test. It requires \code{alpha < 0.33} so
+the target power exceeds the false positive rate. Reported outcomes are unchanged.}
 }
 \value{
 A data frame with the outcome of the assessment based on the specified criterion, with three columns:
@@ -90,7 +100,7 @@ Coded p-values (\code{pval_value_o}/\code{pval_value_r}, with optional \verb{pva
 are opt-in: when omitted (the default, used by the FReD Explorer), significance is computed
 solely from \code{es} and \code{n} via two-tailed \code{p_from_r()}. When supplied, coded p-values are
 evaluated first (with one-tailed values doubled to the two-tailed scale) and \code{p_from_r()} is
-used as a fallback wherever a coded p-value is missing or indeterminate at alpha = 0.05.}
+used as a fallback wherever a coded p-value is missing or indeterminate at the chosen \code{alpha}.}
 \item{significance_agg}{Aggregates the effect sizes from the original and replication studies using a meta-analytic approach and
 assesses whether the combined effect is significantly different from zero.}
 \item{consistency_ci}{Checks whether the \emph{original} effect size falls within the confidence interval of the \emph{replication} effect size,
@@ -116,6 +126,7 @@ n_o <- 100   # Sample size of the original study
 es_r <- 0.25 # Effect size from the replication study
 n_r <- 120   # Sample size of the replication study
 assess_replication_outcome(es_o, n_o, es_r, n_r, "significance_r")
+assess_replication_outcome(es_o, n_o, es_r, n_r, "significance_r", alpha = 0.01)
 assess_replication_outcome(es_o, n_o, es_r, n_r, "reported_success", reported_success = "mixed")
 
 }
