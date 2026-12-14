@@ -268,19 +268,21 @@ criteria <- tribble(
    "reported_success",          "Reported Success"
 )
 
-results <- lapply(criteria$criterion, function(criterion) {
+decisions <- lapply(criteria$criterion, function(criterion) {
   df %>%
     mutate(assess_replication_outcome(es_o, n_o, es_r, n_r, criterion = criterion,
                                       reported_success = reported_success, result = result)) %>%
     mutate(outcome = case_when(outcome == "successful" ~ "success",
                                outcome == "failed" ~ "failure",
                                .default = outcome)) %>%
-    count(outcome, outcome_detailed) %>%
-    mutate(criterion = criterion)
+    select(outcome, outcome_detailed)
 })
 
-results <- results %>%
-  bind_rows() %>%
+names(decisions) <- criteria$criterion
+
+results <- decisions %>%
+  bind_rows(.id = "criterion") %>%
+  count(criterion, outcome, outcome_detailed) %>%
   left_join(criteria, by = "criterion") %>%
   arrange(outcome != "success", -n) %>%
   mutate(criterion = factor(name, levels = unique(name)))
@@ -314,3 +316,58 @@ p <- results %>%
 p %>% 
   plotly::ggplotly(tooltip = c("text", "n"))
 ```
+
+### Which criteria count more replications as successes?
+
+Two criteria could give the same success rate yet count entirely
+different replications as successes. Here we compare their decisions on
+each row of FReD. **Agreement** means both criteria indicate success or
+both indicate failure.
+
+We include a row only when both criteria give one of these two answers.
+For example, repeated significance gives no such answer when the
+original result was non-significant. For reported success, we include
+only *successful* and *failed*. The number of rows can therefore differ
+across pairs.
+
+``` r
+
+# Each vector follows the original row order, even where study IDs repeat.
+binary <- lapply(decisions, function(x) {
+  factor(x$outcome, levels = c("success", "failure"))
+})
+
+# table() drops a row if either decision is missing or outside these levels.
+compare <- function(a, b) table(binary[[a]], binary[[b]])
+example_pair <- compare("significance_r", "consistency_ci")
+example_pair
+#>          
+#>           success failure
+#>   success     188     226
+#>   failure      72     410
+```
+
+The rows show repeated significance and the columns show consistency
+with the replication confidence interval (CI). The criteria agree on 598
+of 896 rows. Repeated significance alone indicates success in 226 rows,
+while CI consistency alone indicates success in 72. The difference in
+success rates is therefore 17.2 percentage points.
+
+In the matrix, the **top** of each cell shows how often only the
+criterion above it indicates success. The **right** shows how often only
+the criterion to its right does. Darker blue indicates a larger share.
+The larger of the two is in bold. The grey corner shows agreement.
+Percentages may not sum to 100% due to rounding.
+
+**Select a pair** to see the original and replication effects behind
+these decisions. To compare one criterion with all seven others, choose
+it from the menu. PI stands for prediction interval.
+
+**Why might these criteria disagree?** Consider repeated significance
+and CI consistency again. A precise replication can detect an effect in
+the original direction while ruling out an effect as large as the
+original estimate. Conversely, a wide confidence interval can include
+both zero and the original estimate. For the rows where only repeated
+significance indicates success, the median replication sample size is
+587.5. For the rows where only CI consistency indicates success, it is
+50.
