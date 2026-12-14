@@ -609,6 +609,7 @@ server <- function(input, output, session) {
 
   model_computation <- reactive({
     es <- preprocessed_data()
+    validate(need(length(unique(es$mod)) > 1L, "Select at least two distinct moderator values."))
     message("Estimate metafor")
     # A numeric slope needs an intercept. For factors estimate one mean per level.
     moderators <- if (is.numeric(es$mod)) ~ mod else ~ mod - 1
@@ -653,8 +654,16 @@ server <- function(input, output, session) {
   })
 
   # Moderator Text ----------------------------------------------------------
-  output$flexiblemoderatortext <- renderText({
+  moderator_test <- reactive({
     model <- model_computation()
+    if (is.numeric(preprocessed_data()$mod)) return(model)
+    # Test equality of level means, retaining the no-intercept fit for the table.
+    contrasts <- cbind(-1, diag(nrow(model$b) - 1L))
+    stats::anova(model, X = contrasts)
+  })
+
+  output$flexiblemoderatortext <- renderText({
+    model <- moderator_test()
 
     HTML(paste("<br><br>The effect of ", "<b>", input$moderator, "</b>", " on replication effect sizes is ", ifelse(model[["QMp"]] < .05, "", "<b>not</b> "),
       "significant at the 5% level. Test of moderators: <i>F</i>(", model[["QMdf"]][1], ", ", model[["QMdf"]][2],
@@ -987,8 +996,9 @@ server <- function(input, output, session) {
     studies <- cbind(studies, fisher_effect(studies$r, studies$n))
     studies <- studies[!is.na(studies$ref) & !is.na(studies$z), ]
     req(all(c("Original", "Replication") %in% studies$type))
-    metafor::rma.mv(yi = z, V = vi, random = ~ 1 | ref, tdist = TRUE,
-                    data = studies, mods = ~ as.factor(type) - 1, method = "ML")
+    model <- metafor::rma.mv(yi = z, V = vi, random = ~ 1 | ref, tdist = TRUE,
+                             data = studies, mods = ~ as.factor(type) - 1, method = "ML")
+    list(fit = model, counts = c(sum(studies$type == "Original"), sum(studies$type == "Replication")))
   }
 
   output$flexiblecheckertable <- DT::renderDT({
@@ -1009,7 +1019,8 @@ server <- function(input, output, session) {
     # exclude NAs
     df_temp <- df_temp[!is.na(df_temp$result), ]
 
-    model <- checker_model(df_temp)
+    summary_fit <- checker_model(df_temp)
+    model <- summary_fit$fit
 
     ma_table <- data.frame(
       "study_type" = as.character(c("Original", "Replication")),
@@ -1017,10 +1028,7 @@ server <- function(input, output, session) {
       "se_fisher_z" = round(as.numeric(model$se), 3),
       "lower_ci" = round(tanh(as.numeric(model$ci.lb)), 3),
       "upper_ci" = round(tanh(as.numeric(model$ci.ub)), 3),
-      "n" = c(
-        sum(model$data$type == "Original"),
-        sum(model$data$type == "Replication")
-      )
+      "n" = summary_fit$counts
     )
 
     # print table
@@ -1040,7 +1048,7 @@ server <- function(input, output, session) {
     # exclude NAs
     df_temp <- df_temp[!is.na(df_temp$result), ]
 
-    model <- checker_model(df_temp)
+    model <- checker_model(df_temp)$fit
 
     HTML(ma_text <- paste("<br><br><h5>On average and using a random-effects meta-analysis, original effect sizes were ",
       ifelse(model$pval[1] < .05, "", "not "),
