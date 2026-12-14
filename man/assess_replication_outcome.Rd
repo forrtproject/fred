@@ -70,7 +70,8 @@ confidence and prediction intervals have coverage \code{1 - alpha}. The upper-ta
 Q-test uses the same threshold, including in \code{homogeneity_significance}.
 Lowering \code{alpha} makes significance harder to establish and heterogeneity
 harder to detect. Small telescopes retains its 33\% power target and uses
-\code{alpha} for the original directional test. Reported outcomes are unchanged.}
+\code{alpha} for the original directional test. It requires \code{alpha < 0.33} so
+the target power exceeds the false positive rate. Reported outcomes are unchanged.}
 }
 \value{
 A data frame with the outcome of the assessment based on the specified criterion, with three columns:

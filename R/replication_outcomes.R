@@ -203,7 +203,8 @@ resolve_significance <- function(es, n, pval_value = NULL, pval_type = NULL, pva
 #'   Q-test uses the same threshold, including in `homogeneity_significance`.
 #'   Lowering `alpha` makes significance harder to establish and heterogeneity
 #'   harder to detect. Small telescopes retains its 33% power target and uses
-#'   `alpha` for the original directional test. Reported outcomes are unchanged.
+#'   `alpha` for the original directional test. It requires `alpha < 0.33` so
+#'   the target power exceeds the false positive rate. Reported outcomes are unchanged.
 #'
 #' @details
 #' Aggregated significance and both homogeneity criteria use a fixed-effect
@@ -273,6 +274,10 @@ assess_replication_outcome <- function(es_o, n_o, es_r, n_r, criterion,
   checkmate::assert_string(criterion)
   if (!is.numeric(alpha) || length(alpha) != 1L || !is.finite(alpha) || alpha <= 0 || alpha >= 1) {
     stop("alpha must be a single numeric value strictly between 0 and 1", call. = FALSE)
+  }
+
+  if (criterion == "small_telescopes" && alpha >= 0.33) {
+    stop("For small_telescopes, alpha must be below the power target of 0.33", call. = FALSE)
   }
 
   lens <- c(length(es_o), length(n_o), length(es_r), length(n_r))

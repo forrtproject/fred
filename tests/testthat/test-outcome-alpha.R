@@ -28,3 +28,11 @@ test_that("alpha applies to coded values, their tails and the original-study gat
     expect_error(assess_replication_outcome(.3, 40, .3, 40, "significance_r", alpha = a), "alpha")
   }
 })
+
+test_that("only small telescopes requires alpha below its power target", {
+  for (a in c(.33, .5, .75)) {
+    expect_error(assess_replication_outcome(.4, 100, .15, 100, "small_telescopes", alpha = a),
+                 "below the power target")
+    expect_no_error(assess_replication_outcome(.4, 100, .15, 100, "significance_r", alpha = a))
+  }
+})
