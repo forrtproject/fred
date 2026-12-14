@@ -19,7 +19,9 @@ load_app_data <- function() {
   df_display <- df[, c("description", "es_o", "es_r", "n_o", "n_r", "osf_link", "contributors", "result", "result2", "ref_o", "ref_r")]
   df_display$es_o <- round(df_display$es_o, 3)
   df_display$es_r <- round(df_display$es_r, 3)
-  list(df = df, df_display = df_display)
+  # Online reads can fall back to the bundled snapshot if a download fails.
+  citation <- if (!is.null(attr(df, "last_updated"))) return_inbuilt("citation") else create_citation()
+  list(df = df, df_display = df_display, citation = citation)
 }
 
 # Initial data load

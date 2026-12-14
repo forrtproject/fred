@@ -61,7 +61,7 @@ dummy_function_calls <- function() {
 
 #' Get FReD dataset citation
 #'
-#' Returns the citation for the latest version of the FReD dataset on Zenodo,
+#' Returns the citation for the selected version of the FReD dataset on Zenodo,
 #' created from the metadata of the Zenodo record.
 #'
 #' @param cache Should the citation be returned from cache, if already requested during this session? Defaults to TRUE.
@@ -72,18 +72,19 @@ create_citation <- function(cache = TRUE) {
     return(return_inbuilt("citation"))
   }
   tryCatch(fetch_citation(cache), error = function(e) {
+    # A bundled DOI could refer to a different release.
+    id <- fred_record_id()
+    if (!is.null(id)) {
+      return(paste0("Citation unavailable. See <https://zenodo.org/records/", id, ">."))
+    }
     return_inbuilt("citation")
   })
 }
 
-# Citation of the latest Zenodo version; errors if it cannot be retrieved
+# Cache the record, so changing the selected version also changes its citation.
 fetch_citation <- function(cache = TRUE) {
-  if (cache && exists("citation", .cache, inherits = FALSE)) {
-    return(.cache$citation)
-  }
-  cit <- zenodo_citation(zenodo_latest_record(cache = cache))
-  .cache$citation <- cit
-  cit
+  record <- fred_record(cache = cache)
+  structure(zenodo_citation(record), publication_date = record$metadata$publication_date)
 }
 
 #' Get the dataset changelog

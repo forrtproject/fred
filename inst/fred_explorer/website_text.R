@@ -1,12 +1,18 @@
 ### EXPLORER ###
 
-about_page <- glue::glue("
+about_page <- function(data_citation) {
+  release_date <- attr(data_citation, "publication_date")
+  if (is.null(release_date)) release_date <- "Unavailable"
+
+  glue::glue("
 
 ## FORRT Replication Database Explorer {packageVersion('FReD')}
 
-**Last Update:** {get_last_modified('fred_explorer')}
+**Explorer updated:** {get_last_modified('fred_explorer')}
 
-**Data citation:** {create_citation()}
+**Data released:** {release_date}
+
+**Data citation:** {data_citation}
 
 **Data:** <a href='https://doi.org/10.5281/zenodo.24461606' target='_blank'>all versions on Zenodo</a>
 
@@ -22,10 +28,7 @@ _Thanks to our funders:_
 <img src='ub.png' height='100' /> <img src='um.png' height='50' /> <img src='nwo.png' height='100' />
 
 ")
-
-
-
-
+}
 
 info <- HTML(paste("<h3>Welcome to the FORRT Replication Database!"
                    , "<h4><br/><br/><b>What is FReD?</b><br/> <i>Science appears to be the human enterprise that is most systematic in its attempt to eliminate error in the search for knowledge </i>(Hoyningen-Huene, 2013, p. 89).

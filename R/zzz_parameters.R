@@ -96,6 +96,14 @@ NULL
 }
 
 
+# Refresh the Explorer without downloading twice or deleting a user-supplied file.
+invalidate_fred_download <- function() {
+  if (identical(Sys.getenv("FRED_DATA_FILE"), .cache$download_path)) {
+    Sys.unsetenv("FRED_DATA_FILE")
+  }
+  rm(list = intersect(c("zenodo_record", "pinned_record"), ls(.cache)), envir = .cache)
+}
+
 # Function to get the current parameters
 # Will also download FRED_DATA_FILE from FRED_DATA_URL if it does not exist
 get_param <- function(param, auto_download = TRUE) {
@@ -105,13 +113,18 @@ get_param <- function(param, auto_download = TRUE) {
 
   if (param == "FRED_DATA_FILE") {
     fred_file <- Sys.getenv("FRED_DATA_FILE")
-    if (fred_file == "" || !file.exists(fred_file)) {
+    # Only invalidate files downloaded by this session. Explicit local files take precedence.
+    changed_url <- identical(fred_file, .cache$download_path) &&
+      !identical(Sys.getenv("FRED_DATA_URL"), .cache$download_source)
+    if (changed_url || fred_file == "" || !file.exists(fred_file)) {
       if (auto_download) {
         url <- fred_data_url()
         tmp <- tempfile(fileext = if (grepl("\\.xlsx\\b", url, ignore.case = TRUE)) ".xlsx" else ".csv")
         download.file(url, tmp, mode = "wb")
         # Only point FRED_DATA_FILE to the download once it has succeeded
         Sys.setenv("FRED_DATA_FILE" = tmp)
+        .cache$download_path <- tmp
+        .cache$download_source <- Sys.getenv("FRED_DATA_URL")
         fred_file <- tmp
       } else {
         stop("FRED_DATA_FILE does not exist. Please set FRED_DATA_FILE to the path of the FReD dataset.")

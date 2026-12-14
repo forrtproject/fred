@@ -146,3 +146,53 @@ test_that("safe_read_fred warns before falling back to the URL", {
   expect_warning(d <- safe_read_fred(bad, paste0("file://", good)), "Could not read the FReD data")
   expect_equal(nrow(d), 1)
 })
+
+test_that("citations and downloads follow the selected Zenodo version", {
+  old <- Sys.getenv(c("FRED_DATA_URL", "FRED_DATA_FILE", "FRED_OFFLINE"), unset = NA)
+  on.exit({
+    Sys.unsetenv(names(old))
+    do.call(Sys.setenv, as.list(old[!is.na(old)]))
+  }, add = TRUE)
+  calls <- character()
+  local_mocked_bindings(
+    .cache = new.env(parent = emptyenv()),
+    download.file = function(url, destfile, ...) writeLines(url, destfile),
+    zenodo_get_json = function(url) {
+      calls <<- c(calls, url)
+      id <- basename(url)
+      if (id == "999") stop("unreachable")
+      list(id = as.integer(id), doi = paste0("10.5281/zenodo.", id),
+           metadata = list(creators = list(list(name = "FORRT")), title = "FReD",
+                           publication_date = "2026-11-23"))
+    }
+  )
+  pin <- function(id) {
+    Sys.setenv(FRED_DATA_URL = paste0("https://zenodo.org/api/records/", id, "/files/fred.csv/content"))
+  }
+  Sys.setenv(FRED_OFFLINE = "FALSE", FRED_DATA_FILE = "")
+  pin(24462293)
+  first <- get_param("FRED_DATA_FILE")
+  on.exit(unlink(first), add = TRUE)
+  cit <- create_citation(cache = FALSE)
+  expect_match(cit, "10.5281/zenodo.24462293", fixed = TRUE)
+  expect_identical(attr(cit, "publication_date"), "2026-11-23")
+  expect_identical(create_citation(), cit)
+  expect_identical(calls, "https://zenodo.org/api/records/24462293")
+
+  pin(24475962)
+  second <- get_param("FRED_DATA_FILE")
+  on.exit(unlink(second), add = TRUE)
+  expect_identical(readLines(second), Sys.getenv("FRED_DATA_URL"))
+  expect_match(create_citation(), "10.5281/zenodo.24475962", fixed = TRUE)
+  invalidate_fred_download()
+  expect_identical(Sys.getenv("FRED_DATA_FILE"), "")
+  Sys.setenv(FRED_DATA_FILE = first)
+  invalidate_fred_download()
+  expect_identical(get_param("FRED_DATA_FILE"), first)
+  expect_true(file.exists(first))
+  pin(999)
+  expect_match(create_citation(), "Citation unavailable")
+  expect_false(grepl("doi.org", create_citation()))
+  Sys.setenv(FRED_OFFLINE = "TRUE")
+  expect_identical(create_citation(), return_inbuilt("citation"))
+})

@@ -71,10 +71,9 @@ fetch_codebook <- function(codebook_url = NULL, cache = TRUE) {
 
 # Codebook of the Zenodo version that FRED_DATA_URL points to, or of the latest version
 fred_codebook_url <- function(cache = TRUE) {
-  data_url <- Sys.getenv("FRED_DATA_URL")
-  zenodo_file <- "^(https://zenodo\\.org/api/records/[0-9]+/files/)[^/]+(/content)$"
-  if (grepl(zenodo_file, data_url)) {
-    return(sub(zenodo_file, "\\1fred_codebook.csv\\2", data_url))
+  id <- fred_record_id()
+  if (!is.null(id)) {
+    return(paste0("https://zenodo.org/api/records/", id, "/files/fred_codebook.csv/content"))
   }
   zenodo_file_url("fred_codebook.csv", zenodo_latest_record(cache = cache))
 }

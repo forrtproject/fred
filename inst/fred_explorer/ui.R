@@ -183,7 +183,7 @@ faq_content <- nav_panel(
 about_content <- nav_panel(
   "About",
   class = "tab-pane-narrow",
-  markdown(about_page),
+  uiOutput("data_about"),
   markdown(paste0("#", get_dataset_changelog())),
   h2("Package changelog"),
   includeMarkdown(system.file("NEWS.md", package = "FReD")),
