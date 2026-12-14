@@ -180,7 +180,10 @@ test_that("citations and downloads follow the selected Zenodo version", {
   expect_identical(calls, "https://zenodo.org/api/records/24462293")
 
   Sys.setenv(FRED_DATA_URL = "https://zenodo.org/records/24462293/files/fred.csv?download=1")
+  expect_identical(create_citation(), cit)
+  expect_identical(calls, "https://zenodo.org/api/records/24462293")
   expect_identical(create_citation(cache = FALSE), cit)
+  expect_length(calls, 2L)
   expect_identical(fred_codebook_url(), "https://zenodo.org/api/records/24462293/files/fred_codebook.csv/content")
   Sys.setenv(FRED_DATA_URL = "https://example.org/records/24462293/files/fred.csv?download=1")
   expect_null(fred_record_id())
