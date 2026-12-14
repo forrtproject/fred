@@ -159,19 +159,21 @@ criteria <- tribble(
    "reported_success",          "Reported Success"
 )
 
-results <- lapply(criteria$criterion, function(criterion) {
+decisions <- lapply(criteria$criterion, function(criterion) {
   df %>%
     mutate(assess_replication_outcome(es_o, n_o, es_r, n_r, criterion = criterion,
                                       reported_success = reported_success, result = result)) %>%
     mutate(outcome = case_when(outcome == "successful" ~ "success",
                                outcome == "failed" ~ "failure",
                                .default = outcome)) %>%
-    count(outcome, outcome_detailed) %>%
-    mutate(criterion = criterion)
+    select(outcome, outcome_detailed)
 })
 
-results <- results %>%
-  bind_rows() %>%
+names(decisions) <- criteria$criterion
+
+results <- decisions %>%
+  bind_rows(.id = "criterion") %>%
+  count(criterion, outcome, outcome_detailed) %>%
   left_join(criteria, by = "criterion") %>%
   arrange(outcome != "success", -n) %>%
   mutate(criterion = factor(name, levels = unique(name)))
@@ -208,4 +210,44 @@ p %>%
 
 ```
 
+## Which criteria count more replications as successes?
 
+Two criteria could give the same success rate yet count entirely different replications as successes. Here we compare their decisions on each row of FReD. **Agreement** means both criteria indicate success or both indicate failure.
+
+We include a row only when both criteria give one of these two answers. For example, repeated significance gives no such answer when the original result was non-significant. For reported success, we include only *successful* and *failed*. The number of rows can therefore differ across pairs.
+
+```{r pair-counts}
+# Each vector follows the original row order, even where study IDs repeat.
+binary <- lapply(decisions, function(x) {
+  factor(x$outcome, levels = c("success", "failure"))
+})
+
+# table() drops a row if either decision is missing or outside these levels.
+compare <- function(a, b) table(binary[[a]], binary[[b]])
+example_pair <- compare("significance_r", "consistency_ci")
+example_pair
+```
+
+The rows show repeated significance and the columns show consistency with the replication confidence interval (CI). The criteria agree on `r sum(diag(example_pair))` of `r sum(example_pair)` rows. Repeated significance alone indicates success in `r example_pair[1, 2]` rows, while CI consistency alone indicates success in `r example_pair[2, 1]`. The difference in success rates is therefore `r sprintf("%.1f", 100 * (example_pair[1, 2] - example_pair[2, 1]) / sum(example_pair))` percentage points.
+
+In the matrix, the **top** of each cell shows how often only the criterion above it indicates success. The **right** shows how often only the criterion to its right does. Darker blue indicates a larger share. The larger of the two is in bold. The grey corner shows agreement. Percentages may not sum to 100% due to rounding.
+
+**Select a pair** to see the original and replication effects behind these decisions. To compare one criterion with all seven others, choose it from the menu. PI stands for prediction interval.
+
+```{r agreement-matrix, echo=FALSE, results='asis'}
+# Keep the effect sizes and decisions in the same order for the linked plots.
+plot_data <- list(
+  labels = c("Repeated significance", "Aggregated significance", "Consistency (CI)",
+             "Consistency (PI)", "Homogeneity", "Homogeneity + significance",
+             "Small telescopes", "Reported success"),
+  effects = as.matrix(df[c("es_o", "es_r", "n_o", "n_r")]),
+  success = do.call(cbind, lapply(binary, function(x) x == "success"))
+)
+cat("```{=html}", "<style>", readLines("criteria-comparison.css"), "</style>",
+    '<div id="criteria-pairs"></div>',
+    '<script type="application/json" id="criteria-data">',
+    jsonlite::toJSON(plot_data, digits = 6), "</script>",
+    "<script>", readLines("criteria-comparison.js"), "</script>", "```", sep = "\n")
+```
+
+**Why might these criteria disagree?** Consider repeated significance and CI consistency again. A precise replication can detect an effect in the original direction while ruling out an effect as large as the original estimate. Conversely, a wide confidence interval can include both zero and the original estimate. For the rows where only repeated significance indicates success, the median replication sample size is `r median(df$n_r[which(binary$significance_r == "success" & binary$consistency_ci == "failure")], na.rm = TRUE)`. For the rows where only CI consistency indicates success, it is `r median(df$n_r[which(binary$significance_r == "failure" & binary$consistency_ci == "success")], na.rm = TRUE)`.
