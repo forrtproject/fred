@@ -42,6 +42,11 @@
 
 ### New features
 
+- [`assess_replication_outcome()`](https://forrt.org/fred/reference/assess_replication_outcome.md)
+  accepts `alpha` for sensitivity analyses. The default remains 0.05. A
+  lower threshold makes significance harder to establish but widens
+  intervals and makes heterogeneity harder to detect. Reported Success
+  is unaffected.
 - Added **Reported Success** as a success criterion in
   [`assess_replication_outcome()`](https://forrt.org/fred/reference/assess_replication_outcome.md)
   (`criterion = "reported_success"`) and the FReD Explorer. It uses the

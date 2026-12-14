@@ -59,7 +59,9 @@
 </ul></div>
 <div class="section level3">
 <h3 id="new-features-development-version">New features<a class="anchor" aria-label="anchor" href="#new-features-development-version"></a></h3>
-<ul><li>Added <strong>Reported Success</strong> as a success criterion in <code><a href="../reference/assess_replication_outcome.html">assess_replication_outcome()</a></code> (<code>criterion = "reported_success"</code>) and the FReD Explorer. It uses the outcome reported by the replication authors, as coded in the <code>reported_success</code> variable, and matches the criterion of the same name in the web-based Explorer. The default criterion is unchanged.</li>
+<ul><li>
+<code><a href="../reference/assess_replication_outcome.html">assess_replication_outcome()</a></code> accepts <code>alpha</code> for sensitivity analyses. The default remains 0.05. A lower threshold makes significance harder to establish but widens intervals and makes heterogeneity harder to detect. Reported Success is unaffected.</li>
+<li>Added <strong>Reported Success</strong> as a success criterion in <code><a href="../reference/assess_replication_outcome.html">assess_replication_outcome()</a></code> (<code>criterion = "reported_success"</code>) and the FReD Explorer. It uses the outcome reported by the replication authors, as coded in the <code>reported_success</code> variable, and matches the criterion of the same name in the web-based Explorer. The default criterion is unchanged.</li>
 <li>
 <code><a href="../reference/assess_replication_outcome.html">assess_replication_outcome()</a></code> can now optionally evaluate coded p-values from the dataset (with fallback to <code>p_from_r()</code>) for <code>"significance_r"</code> and <code>"homogeneity_significance"</code>; see <code><a href="../reference/assess_replication_outcome.html">?assess_replication_outcome</a></code> for details (<a href="https://github.com/forrtproject/FReD/commit/5e631e5" class="external-link">5e631e5</a>).</li>
 </ul></div>

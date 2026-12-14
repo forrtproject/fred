@@ -21,7 +21,8 @@ assess_replication_outcome(
   pval_value_r = NULL,
   pval_type_r = NULL,
   pval_tails_o = NULL,
-  pval_tails_r = NULL
+  pval_tails_r = NULL,
+  alpha = 0.05
 )
 ```
 
@@ -93,14 +94,26 @@ assess_replication_outcome(
   Character or numeric. Optional tail specification for `pval_value_o`
   (the `pval_tails_o` column of FReD, e.g., `"1 (one)"` vs `"2 (two)"`).
   One-tailed p-values are doubled (`pmin(2 * p, 1)`) before comparing
-  against two-tailed alpha = 0.05; omitted or missing values are treated
-  as two-tailed.
+  against the two-tailed threshold `alpha`; omitted or missing values
+  are treated as two-tailed.
 
 - pval_tails_r:
 
   Character or numeric. Optional tail specification for `pval_value_r`
   (the `pval_tails_r` column of FReD). Handled identically to
   `pval_tails_o`.
+
+- alpha:
+
+  Significance level for this assessment, a single number strictly
+  between 0 and 1 (default 0.05). Significance tests are two-sided and
+  confidence and prediction intervals have coverage `1 - alpha`. The
+  upper-tail Q-test uses the same threshold, including in
+  `homogeneity_significance`. Lowering `alpha` makes significance harder
+  to establish and heterogeneity harder to detect. Small telescopes
+  retains its 33% power target and uses `alpha` for the original
+  directional test. It requires `alpha < 0.33` so the target power
+  exceeds the false positive rate. Reported outcomes are unchanged.
 
 ## Value
 
@@ -136,7 +149,7 @@ criteria:
   two-tailed `p_from_r()`. When supplied, coded p-values are evaluated
   first (with one-tailed values doubled to the two-tailed scale) and
   `p_from_r()` is used as a fallback wherever a coded p-value is missing
-  or indeterminate at alpha = 0.05.
+  or indeterminate at the chosen `alpha`.
 
 - significance_agg:
 
@@ -195,6 +208,9 @@ n_o <- 100   # Sample size of the original study
 es_r <- 0.25 # Effect size from the replication study
 n_r <- 120   # Sample size of the replication study
 assess_replication_outcome(es_o, n_o, es_r, n_r, "significance_r")
+#>   outcome                  outcome_detailed outcome_report
+#> 1 success replication effect is significant        success
+assess_replication_outcome(es_o, n_o, es_r, n_r, "significance_r", alpha = 0.01)
 #>   outcome                  outcome_detailed outcome_report
 #> 1 success replication effect is significant        success
 assess_replication_outcome(es_o, n_o, es_r, n_r, "reported_success", reported_success = "mixed")
